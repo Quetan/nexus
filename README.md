@@ -36,14 +36,15 @@ graph TD
 Session start assumes MCP is available and defaults to `mcp-mode=repo-bound`.
 No mandatory availability ping. Manifest lookup runs only when project/rooms are
 ambiguous. Medium/full Phase 2a uses the parallel `nexus-mempalace` and
-`nexus-wiki` agents, each on the model configured for that runtime. Codex uses
-GPT-6 Luna High, Cursor uses standard Composer 2.5, and Claude Code uses Haiku
-at its default effort. The parent session model performs synthesis and writes
-the final plan. If a named agent cannot launch, run only its missing track on
-the parent model and note the fallback. If the client substitutes a model, keep
-usable results and record the actual model when available. Phase 3 uses the
-runtime's code-exploration agent. Light runs one research track inline on the
-parent.
+`nexus-wiki` agents, each on the model declared in its client agent profile
+(Codex: GPT-6 Luna High, Cursor: standard Composer 2.5, Claude Code: Haiku at
+default effort). The parent session model performs synthesis and writes the
+final plan. A preflight verifies both profiles are installed with a `model` and
+names the model used per track in the answer; a missing profile would otherwise
+run that track silently on the parent model. If a named agent cannot launch, run
+only its missing track on the parent model and note the fallback. Phase 3 uses
+the runtime's code-exploration agent. Light runs one research track inline on
+the parent.
 `research-plan` emits the only final user-facing response — plain language in the
 requester's locale, without file paths, source citations, or shell commands.
 Instruction prose and inter-skill handoffs remain English with full technical
@@ -101,18 +102,23 @@ npx skills add /Users/quetan/Development/nexus -g -a claude-code -y
 # Install globally for Cursor
 npx skills add /Users/quetan/Development/nexus -g -a cursor -y
 
-# Optional: mirror Phase 2a Task agents for all projects
-mkdir -p ~/.cursor/agents
-cp /Users/quetan/Development/nexus/.cursor/agents/nexus-*.md ~/.cursor/agents/
+# Install globally for Codex
+npx skills add /Users/quetan/Development/nexus -g -a codex -y
 
-# Optional: mirror Phase 2a agents for all projects in Claude Code
-mkdir -p ~/.claude/agents
-cp /Users/quetan/Development/nexus/.claude/agents/nexus-*.md ~/.claude/agents/
+# Install the Phase 2a agent profiles for your client, then verify them
+python3 ~/.agents/skills/nexus/scripts/sync-agents.py --client codex
+python3 ~/.agents/skills/nexus/scripts/sync-agents.py --check --client codex
 ```
 
-Codex project agents are loaded from `.codex/agents/`. When installing only the
-skills elsewhere, copy the two profiles for the chosen runtime into its
-user-level agent directory as well.
+Repeat the two commands with `--client cursor` or `--client claude` for every
+other client you use. The research tracks run on the model declared in a client
+agent profile, so the profiles are a required install step, not a nicety: a client
+that finds no profile silently runs that track on the parent model instead.
+Profiles ship inside the skill (`skills/nexus/agents/<client>/`), which makes the
+commands above the whole install for Codex, Cursor, and Claude Code. `--check`
+fails on a missing profile, a profile without `model`, or a stale copy; without
+`--client` it only inspects clients already present, so a fresh device needs the
+explicit flag.
 
 ## Usage
 

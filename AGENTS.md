@@ -17,7 +17,7 @@ The authoritative design is
 | Coupling        | Light; dependencies are named in `Requires:`                                                    |
 | Research        | MemPalace and wiki research precede code exploration                                            |
 | Session start   | No MCP availability pings; default `mcp-mode=repo-bound`; manifest in Phase 1                   |
-| Subagents       | Phase 2a: `nexus-mempalace`/`nexus-wiki` on runtime-specific research models; Phase 3: runtime explorer; light inline |
+| Subagents       | Phase 2a: `nexus-mempalace`/`nexus-wiki` on runtime-specific research models, profiles shipped in-skill and preflight-verified; Phase 3: runtime explorer; light inline |
 | Capture         | `vault-write` is the only wiki capture path                                                     |
 | Approval        | Draft first; write only after `save`, `edit`, or `skip`                                         |
 | Output language | User-facing content uses the requester's locale; internal instructions and handoffs use English |
@@ -40,9 +40,13 @@ skills/
 └── vault-lint/            # read-only wiki health checks
 ```
 
-Cursor Task agents for Phase 2a: `.cursor/agents/nexus-mempalace.md` and
-`nexus-wiki.md`. For cross-project use, copy them to `~/.cursor/agents/`.
-Agent names differ from skill names on purpose (avoid skill/Task collision).## Skill Authoring Contract
+Phase 2a agent profiles live in `skills/nexus/agents/<client>/` (Codex, Cursor,
+Claude Code) so a skill install ships them; `skills/nexus/scripts/sync-agents.py`
+copies them into the user-level agent directory and `--check` fails if a profile
+is missing, lacks `model`, or is stale. Agent names differ from skill names on
+purpose (avoid skill/Task collision).
+
+## Skill Authoring Contract
 
 - Keep each skill single-purpose and imperative.
 - Main `SKILL.md` files must stay at or below 200 lines; references are loaded
@@ -114,6 +118,7 @@ Before committing, run:
 ```bash
 git diff --check
 python3 scripts/sync-vault-access.py --check
+python3 skills/nexus/scripts/sync-agents.py --check
 skills-ref validate skills/*/SKILL.md
 npx skills add /Users/quetan/Development/nexus --list
 ```

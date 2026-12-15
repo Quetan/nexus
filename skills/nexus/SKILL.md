@@ -105,14 +105,11 @@ Load when needed:
 | 2b / 4 / 5 | Parent + skill — no Task | — |
 
 Medium/full: dispatch A+B in one message. No code in Phase 2a (except 1–2 peek files).
-Use each runtime's model profile for these named roles. Generic fallbacks may
-use a separate model only when the runtime supports selecting one. Otherwise run
-only the unavailable track on the parent model and record the fallback. Keep
-usable results when a runtime substitutes a model and record the actual model
-when reported. All synthesis and plan-generation phases run on the parent model.
-Pass `vault_access` to the wiki track; resolve local consent in the parent and
-resume only that track, preserving MemPalace results (see subagent prompts).
-Reuse access decisions for capture/lint/index; record skips and continue independent steps.
+**Preflight required:** run the [subagent prompts](references/subagent-prompts.md)
+preflight first. Both named profiles must be installed with a `model`, and the model
+used per track is reported. A missing profile silently runs that track on the parent
+model. Pass `vault_access` to the wiki track; resolve local consent in the parent,
+resume only that track, and reuse access decisions for capture/lint/index.
 
 All research and Phase 3 handoffs use:
 
@@ -128,15 +125,13 @@ retains the blocked step and requester question in its handoff.
 
 ### External-source gate
 
-Set `allow_external: true` only when the requester explicitly authorizes external
-sources for this task. Without that value, research-wiki and vault-query are
-vault-only; do not use web, codegraph, or other external evidence. Record the
-gate value in every dispatched research prompt.
+Set `allow_external: true` only when the requester explicitly authorizes external sources
+for this task. Otherwise research-wiki and vault-query are vault-only: no web, codegraph,
+or other external evidence. Record the gate value in every dispatched research prompt.
 
 ### Conflict policy
 
-- Resolve contradictory records by newer date only when the records come from
-  different sources (MemPalace versus wiki).
+- Resolve contradictory records by newer date only across sources (MemPalace versus wiki).
 - Never choose a winner for a conflict within the wiki. Preserve both dated claims,
   mark the relevant step blocked, and ask the requester to resolve it.
 - Equal or missing cross-source dates are also blockers; never infer a winner.
@@ -166,7 +161,7 @@ See [MemPalace logging](references/mempalace-logging.md).
 
 - [ ] Bootstrap done (default mcp-mode; no availability pings); vault before code
 - [ ] Vault access propagated; parent resolves consent before local reads; skips/limits recorded
-- [ ] Tracks and subagent types match tier matrix; Phase 3 = `explore`
+- [ ] Tracks and subagent types match tier matrix; Phase 3 = `explore`; profiles carry a model
 - [ ] Medium/full: 2–3 plain-language Context paragraphs, 3–7 steps, verification (no paths/citations/commands in Phase 5)
 - [ ] Light: 3–5 plain-language lines only; Phase 5 sole user-facing emission
 - [ ] No code without approval; Phase 7 noted; checkpoints 1/2b/3/5/7 logged

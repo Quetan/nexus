@@ -10,9 +10,8 @@ Load **only** when dispatching medium/full Phase 2a (not for light inline).
 | B — Wiki      | `nexus-wiki`                  | `generalPurpose` | `explore` |
 
 - Launch **two** named research agents in parallel for medium/full tiers.
-- Use the runtime's native model profile for each named role. Codex uses
-  `gpt-6-luna` with high reasoning effort, Cursor uses standard
-  `composer-2.5[fast=false]`, and Claude Code uses `haiku` at its default effort.
+- The bundled profile under `skills/nexus/agents/<client>/` is the source of truth
+  for each role's model; do not restate model ids in prompts.
 - Keep synthesis, research brief, and final plan in the parent session so they
   use the model selected for the task.
 - One Task per track; batch all entities inside that Task.
@@ -26,6 +25,43 @@ Load **only** when dispatching medium/full Phase 2a (not for light inline).
   record the actual model in the internal handoff. Do not rerun that track.
 - Fallback `generalPurpose`: send the compact prompt template for that track.
 - Never use `explore` for MCP research.
+
+## Preflight (required, before every Phase 2a dispatch)
+
+Profiles ship inside this skill, so a bare skill install is enough to restore
+them. Run the check from the installed skill, naming your own client:
+
+```bash
+python3 ~/.agents/skills/nexus/scripts/sync-agents.py --check --client codex
+```
+
+(`cursor`, `claude` for the other clients. Without `--client` the script only
+touches clients already present on the machine, which silently passes on a fresh
+device — so pass your client explicitly.)
+
+| Client      | Installed profile                  | Model field       |
+| ----------- | ---------------------------------- | ----------------- |
+| Codex       | `~/.codex/agents/nexus-*.toml`     | `model = "..."`   |
+| Cursor      | `~/.cursor/agents/nexus-*.md`      | `model: ...`      |
+| Claude Code | `~/.claude/agents/nexus-*.md`      | `model: ...`      |
+
+- Check passes → dispatch. Check fails → rerun the same command without
+  `--check`, then `--check` again. Still failing → run only the affected track
+  inline on the parent model.
+- Script missing in the installed skill → that copy predates the profile layout;
+  reinstall it (`npx skills add <nexus-path-or-repo> -g -a <client> -y`) before
+  dispatching, because such a copy has no profiles at all.
+- A profile without `model` is not a minor gap: the client inherits the parent
+  model and the track silently runs on the wrong one. Fix it before dispatch.
+- **Report the model.** Name the configured model per track in the internal
+  handoff and in the Phase 5 emission (one clause is enough). If the client
+  shows a different model for the subagent thread — Codex prints it in the
+  thread header, e.g. `GPT-6.3 Astra · Высокое` — record the substitution and
+  tell the requester. Never state a model you did not confirm.
+- Codex resolves `model` from the profile; a project `.codex/agents/` only
+  applies when the working directory is this repo, so the user-level copy is
+  what runs everywhere else.
+
 
 ## Scope payload (custom agents)
 
