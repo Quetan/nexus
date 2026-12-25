@@ -2,6 +2,16 @@
 
 Load **only** when dispatching medium/full Phase 2a (not for light inline).
 
+## Phase 6 implementation dispatch
+
+After approval, send each `nexus-implementer` its goal, owned files, required
+edits, dependencies, relevant context and checks. Tell workers they share the
+workspace and must preserve others' edits. Launch only independent tasks in
+parallel. Require changed paths, edits, check outcomes and remaining gaps in
+each result. The parent reviews actual diffs and check results without editing
+files. Return corrections to the owning worker. If dispatch is unavailable,
+report the blocker. Never grant implementation permissions to research profiles.
+
 ## Dispatch rules
 
 | Track         | Named role and model profile | Generic fallback | Forbidden |

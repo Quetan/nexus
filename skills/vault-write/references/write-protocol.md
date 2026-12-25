@@ -41,7 +41,7 @@ requester's language. Keep them in the note; the final reply contains status and
 page links only.
 
 - **Changed files** — repository identifier, repository-relative path, change
-  kind (added/modified/deleted/renamed), and purpose. Use session actions and
+  kind (added/modified/deleted/renamed), specific edits, and purpose. Use session actions and
   observed diffs/files to identify this task's changes. A dirty working tree
   alone does not establish authorship; exclude unrelated changes. When no files
   changed, say so explicitly; if evidence is unavailable, state that limitation.
@@ -58,6 +58,17 @@ implementation can establish the approach taken without implying user approval.
 For pasted files, URLs, and other external material, require these sections only
 when the capture also includes session work. Preserve the existing page types
 for material-only captures.
+
+## FAQ
+
+Every new or updated page must contain a localized FAQ section. Answer likely
+reader questions using the page evidence, including limitations where relevant.
+Preserve useful existing answers and merge duplicates. If evidence is missing,
+state what remains unknown without inventing an answer.
+
+For session Tasks, reconcile Changed files against observed diffs and all worker
+results before approval. Include both paths for renames. Missing evidence is
+reported as a limitation, never as an empty change list.
 
 ## Draft Format
 
@@ -84,6 +95,10 @@ related: []
 ## <Localized details heading>
 <bullets, tables, code blocks as needed>
 
+## FAQ
+### <Localized question>
+<Answer grounded in evidence>
+
 ## <Localized sources heading>
 | Claim | Tag | Evidence |
 |-------|-----|----------|
@@ -108,6 +123,9 @@ related: []
    - Call `vault-index` with command=`write`, description, created/updated pages
      (wiki-semantic paths), project slug, and the same `vault_access` context.
    - Read back every created/updated page through the selected backend.
+     Compare its FAQ and, for session Tasks, each changed file entry against
+     the approved draft and observed changes. Report missing or altered entries
+     as incomplete and follow write recovery before retrying.
      `vault-index` owns index/log read-back; use its verified-path and failure
      summary without repeating those reads. Mark capture complete only when
      every expected page and index/log update is verified.

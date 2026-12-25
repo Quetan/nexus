@@ -18,6 +18,7 @@ The authoritative design is
 | Research        | MemPalace and wiki research precede code exploration                                            |
 | Session start   | No MCP availability pings; default `mcp-mode=repo-bound`; manifest in Phase 1                   |
 | Subagents       | Phase 2a: `nexus-mempalace`/`nexus-wiki` on runtime-specific research models, profiles shipped in-skill and preflight-verified; Phase 3: runtime explorer; light inline |
+| Implementation  | Orchestrator delegates all edits to implementers and verifies results without editing |
 | Capture         | `vault-write` is the only wiki capture path                                                     |
 | Approval        | Draft first; write only after `save`, `edit`, or `skip`                                         |
 | Output language | User-facing content uses the requester's locale; internal instructions and handoffs use English |
@@ -70,8 +71,9 @@ Use the tier appropriate to the request:
 | Medium | Both tracks, synthesis, scoped code exploration           | 2–3 Context paragraphs, 3–7 steps, verification |
 | Full   | Medium flow with broader scope                            | 2–3 Context paragraphs, 3–7 steps, verification |
 
-`research-plan` is the only Phase 5 user-facing emission — no paths, citations,
-or commands. Phase 4 produces internal context with full technical detail for
+`research-plan` is the only Phase 5 user-facing emission. Include verified
+repository-relative paths and edits for implementation subtasks, without
+source citations or commands. Phase 4 produces internal context with full technical detail for
 Phase 6 implementation. Resolve conflicting records by newer date only across
 MemPalace and wiki; keep within-wiki conflicts unresolved and ask the requester.
 External evidence requires explicit `allow_external: true`.

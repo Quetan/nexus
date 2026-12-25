@@ -46,10 +46,17 @@ only its missing track on the parent model and note the fallback. Phase 3 uses
 the runtime's code-exploration agent. Light runs one research track inline on
 the parent.
 `research-plan` emits the only final user-facing response — plain language in the
-requester's locale, without file paths, source citations, or shell commands.
+requester's locale, with verified file paths and required edits for implementation
+subtasks, without source citations or shell commands.
 Instruction prose and inter-skill handoffs remain English with full technical
 detail. Light requests receive 3–5 concise lines. Medium and full requests
 receive Context, 3–7 steps, and verification — all human-readable.
+After approval, independent implementation subtasks run through
+`nexus-implementer` profiles using the same client models as wiki research.
+The parent coordinates dependencies and verifies diffs and checks without
+editing files. Corrections go back to the owning worker. The
+profile sync script already discovers all bundled profiles.
+
 ## Wiki Capture
 
 ```text
@@ -67,6 +74,9 @@ Decision, Task, or Topic pages, records evidence, and writes only after the
 requester approves. New wiki content must pass Wiki Purity: do not add
 external-staging links, source queues, or lifecycle markers. Existing
 historical artifacts remain lint-only `[LEGACY]` findings.
+
+Every created or updated page includes a FAQ. Read-back verifies the FAQ
+and the approved file entries for session Tasks.
 
 Session captures include changed files (repository, relative path, change and
 purpose), adopted decisions with rationale, and work results with checks actually

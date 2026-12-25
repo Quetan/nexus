@@ -30,8 +30,9 @@ requester-localized plan, then stop; do not write code without explicit approval
 - Keep all skill instructions, subagent prompts, and structured handoffs in English.
 - Infer the requester's locale; if ambiguous, ask once before the final emission.
 - Phase 5 (`research-plan`): localize labels and prose; write in plain, human-readable
-  language. Do **not** include file paths, source citations, wikilinks, drawer IDs,
-  or raw shell commands in the user-facing emission.
+  language. Include verified repository-relative file paths and required edits
+  for each implementation subtask. Keep source citations, wikilinks, drawer IDs,
+  and raw shell commands in internal handoffs.
 - Phases 2–4 retain full technical detail (paths, sources, commands) in structured
   internal handoffs only.
 - Phase 4 is internal input only. Phase 5 is the sole user-facing research emission.
@@ -136,11 +137,19 @@ or other external evidence. Record the gate value in every dispatched research p
   mark the relevant step blocked, and ask the requester to resolve it.
 - Equal or missing cross-source dates are also blockers; never infer a winner.
 
-### Phase 6 — Handoff
+### Phase 6 — Delegation and verification
 
 Wait for explicit requester approval before writing code. On approval, implement
 from the internal brief, synthesis, and code-exploration handoffs (Phases 2–4),
-which retain technical paths and commands; Phase 5 is the human-readable summary.
+which retain technical paths and commands. Build subtasks with file ownership,
+specific edits, dependencies and verification. Dispatch independent subtasks in
+parallel to `nexus-implementer`; sequence dependent or overlapping edits. Use one
+implementer for indivisible work. Review each result and run integrated checks.
+Provide each worker the approved scope and relevant internal context. Record
+changed files and checks from observed results. If dispatch is unavailable,
+report the blocked subtask and wait for an available implementer. The parent
+must never edit files or run mutating commands. Delegate authorized writes,
+including capture and checkpoints, to the appropriate worker. Review results read-only and send corrections back to the owner.
 
 ### Phase 7 — Wiki Capture
 
@@ -162,21 +171,11 @@ See [MemPalace logging](references/mempalace-logging.md).
 - [ ] Bootstrap done (default mcp-mode; no availability pings); vault before code
 - [ ] Vault access propagated; parent resolves consent before local reads; skips/limits recorded
 - [ ] Tracks and subagent types match tier matrix; Phase 3 = `explore`; profiles carry a model
-- [ ] Medium/full: 2–3 plain-language Context paragraphs, 3–7 steps, verification (no paths/citations/commands in Phase 5)
+- [ ] Medium/full: 2–3 plain-language Context paragraphs, 3–7 steps, verification with file paths and edits (no citations or commands in Phase 5)
 - [ ] Light: 3–5 plain-language lines only; Phase 5 sole user-facing emission
 - [ ] No code without approval; Phase 7 noted; checkpoints 1/2b/3/5/7 logged
 
-## Gotchas
-
-- Runtime ports/credentials/docker: palace manifest only — not markdown
-- Medium/full: include the wiki track unless the requester declines it or shared
-  access handling skips it; record the reason. Empty vault → topic gap.
-- Newer-wins across sources only; equal/missing dates → ask user
-- Never batch two checkpoint phases; no availability pings. MCP wiki failure
-  follows shared fallback handling before the track is marked unavailable.
-
 ## Anti-patterns
-
 | Rationalization | Reality |
 | --- | --- |
 | "I know the schema" / "grep first" | Palace and wiki before code |
@@ -195,6 +194,6 @@ See [MemPalace logging](references/mempalace-logging.md).
 | 3 | Code | Task `explore` |
 | 4 | Brief | `research-brief` (internal context) |
 | 5 | Plan | `research-plan` (single final emission) |
-| 6 | Handoff (internal context for coding) | self |
+| 6 | Approved implementation and integration | `nexus-implementer` per independent subtask; parent coordinates |
 | 7 | Wiki capture | `vault-write` (direct) |
-| CP | MemPalace checkpoint (after 1, 2b, 3, 5, 7) | `mempalace_checkpoint` (self) |
+| CP | MemPalace checkpoint (after 1, 2b, 3, 5, 7) | Delegate `mempalace_checkpoint` to a write-capable worker |

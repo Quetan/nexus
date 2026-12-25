@@ -45,6 +45,7 @@ Load when needed:
 5. **Draft** — use wiki-semantic paths and a Sources table; reject impure wiki content.
    For session work, include changed files, adopted decisions, and work results
    in a Task page, following the [write protocol](references/write-protocol.md).
+   Include a FAQ on every page, including updates and material-only captures.
 6. **Wait for user** — `save` / `edit` / `skip`.
 7. **On save** — write and read back pages through the selected backend; pass
    `vault_access` to `vault-index` and use its index/log verification result.

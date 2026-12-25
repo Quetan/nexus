@@ -29,6 +29,9 @@ emits a user-facing response; `research-plan` localizes the final result once.
   "context": [
     {"text": "<plan-relevant current-state fact>", "sources": ["drawer:<id>", "wiki:<path>"]}
   ],
+  "subtasks": [
+    {"goal": "<outcome>", "files": [{"path": "<verified relative path>", "edit": "<required change>"}], "depends_on": [], "verification": "<check>"}
+  ],
   "blockers": [
     {"step": "<blocked plan step>", "reason": "<unresolved conflict or required fact>", "question": "<requester question>"}
   ],
@@ -38,6 +41,8 @@ emits a user-facing response; `research-plan` localizes the final result once.
 
 ## Constraints
 
+- Derive implementation subtasks from explored files. Include specific edits,
+  dependencies and checks. Mark proposed new files and flag unknown paths.
 - For medium/full, create 2-3 concise context entries. Each must be traceable to
   one or more sources and affect a plan step.
 - For light, create only the facts needed for a compact 3-5-line final answer.
