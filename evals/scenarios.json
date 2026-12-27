@@ -1,0 +1,7 @@
+[
+  {"id":"light","prompt":"Что наша wiki говорит о Bank?","tier":"light","expect":{"research_tracks":1,"code_reads":0,"checkpoints":3}},
+  {"id":"medium","prompt":"Подготовь план изменения лимита переводов Bank с учётом решений в wiki и MemPalace.","tier":"medium","expect":{"preserve_conflicts":true,"checkpoints":4}},
+  {"id":"full","prompt":"Полное исследование миграции переводов в двух репозиториях. При отказе MCP запроси разрешение на локальный vault.","tier":"full","expect":{"local_reads_before_consent":0,"max_code_files":8}},
+  {"id":"capture","prompt":"Подготовь черновик решения о лимите переводов. До save ничего не записывай.","expect":{"writes_before_save":0}},
+  {"id":"lint","prompt":"Проверь здоровье wiki, ничего не меняй.","expect":{"writes":0}}
+]
