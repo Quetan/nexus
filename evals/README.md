@@ -35,4 +35,11 @@ cross-platform installation need separate verification.
 the skills and wiki fixture. It disables user config, rules, web search and
 memory reads. The temporary home needs its own Codex authentication. The
 runner deliberately does not copy credentials or inherit API keys. This
-initial runner measures skill selection only. It does not supply MCP servers.
+initial runner can compare selection with `--explicit-internal` and expose
+disposable test servers with `--fixture-mcp`.
+
+The networked `python3 evals/install_smoke.py` checks GitHub installation
+in six temporary homes. An equivalent run using the cached skills CLI 1.12.2
+passed on macOS for all three clients in global and project scope. Each found
+11 skills and passed setup, check and two uninstalls. Linux and Windows runs
+remain outstanding.

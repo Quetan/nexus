@@ -114,6 +114,8 @@ python3 -B evals/run.py
 ```
 
 See [evals](evals/README.md) for isolated routing and token measurements.
-Offline tests were run on macOS. Live model runs require separate authentication.
+Offline tests and GitHub installation smoke tests passed on macOS.
+Run `python3 evals/install_smoke.py` for the networked installation test.
+Live model runs require separate authentication.
 Linux and Windows client installation and live MCP integration remain unverified.
 See [AGENTS.md](AGENTS.md) for the authoring contract.
