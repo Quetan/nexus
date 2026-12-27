@@ -5,8 +5,7 @@ description: >
   Use when extracting context from Obsidian LLM Wiki for a research task. Called
   by nexus during Phase 2a vault research. Delegates actual wiki queries to
   vault-query. Requires: vault-query.
-  Standalone use: when you need to look up project knowledge from the wiki
-  without the full research flow. Do NOT use for MemPalace queries (use
+  Standalone use: when structured wiki findings are needed; use vault-query for direct answers. Do NOT use for MemPalace queries (use
   research-mempalace) or code exploration.
 ---
 
@@ -42,15 +41,15 @@ Returns wikilink-cited findings for the research task.
 1. Call `vault-query` **once** (batch) for the full question list, forwarding
    `vault_access`. Let it discover and read the relevant notes. An
    approval-pending parent handoff may resume the same batch.
-2. Collect findings with wiki path, date, and content summary.
+2. Pass the batch result through without rewriting claims. Use the evidenced claim date or an empty string when unknown.
 
 ## Output — structured contract (JSON)
 
 ```json
 {
-  "status": "success|partial|failed",
+  "status": "success",
   "findings": [
-    {"fact": "<plan-relevant fact>", "source": "wiki:<vault-relative-path>", "date": "YYYY-MM-DD"}
+    {"fact": "<plan-relevant fact>", "source": "wiki:<vault-relative-path>", "date": ""}
   ],
   "gaps": ["<topic>", "<topic2>"]
 }

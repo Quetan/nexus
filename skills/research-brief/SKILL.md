@@ -16,7 +16,7 @@ emits a user-facing response; `research-plan` localizes the final result once.
 
 ## Input
 
-- Synthesis contract: `{status, findings[], gaps[]}`
+- Synthesis contract: `{status, findings[], gaps[], blockers[]}`
 - Optional code-exploration contract: `{status, findings[], gaps[]}`
 - Task description
 - Complexity tier
@@ -25,15 +25,15 @@ emits a user-facing response; `research-plan` localizes the final result once.
 
 ```json
 {
-  "status": "success|partial|failed",
+  "status": "success",
   "context": [
     {"text": "<plan-relevant current-state fact>", "sources": ["drawer:<id>", "wiki:<path>"]}
   ],
   "subtasks": [
-    {"goal": "<outcome>", "files": [{"path": "<verified relative path>", "edit": "<required change>"}], "depends_on": [], "verification": "<check>"}
+    {"goal": "<outcome>", "files": [{"path": "<verified relative path>", "edit": "<required change>"}], "depends_on": [], "owner": "nexus-implementer", "verification": "<check>"}
   ],
   "blockers": [
-    {"step": "<blocked plan step>", "reason": "<unresolved conflict or required fact>", "question": "<requester question>"}
+    {"step": "<blocked plan step>", "reason": "<unresolved conflict or required fact>", "question": "<requester question>", "claims": []}
   ],
   "gaps": ["<non-blocking gap>"]
 }
@@ -46,6 +46,7 @@ emits a user-facing response; `research-plan` localizes the final result once.
 - For medium/full, create 2-3 concise context entries. Each must be traceable to
   one or more sources and affect a plan step.
 - For light, create only the facts needed for a compact 3-5-line final answer.
+- Carry synthesis blockers and their claims, step and question forward unchanged. Mark dependent subtasks blocked as well.
 - Promote a gap or conflict to `blockers[]` only when it prevents a concrete step.
   Preserve non-blocking gaps but do not surface them in the final deliverable.
 - Propagate `partial` when coverage is incomplete; use `failed` only when required

@@ -35,17 +35,17 @@ mempalace_checkpoint(
 )
 ```
 
-- Content is verbatim — exact words, never summarized (dedup needs originals).
+- Keep safe verbatim excerpts. Remove secrets before delegation, filing or diary entry.
 - One topic per item; a checkpoint holds 1-3 items. Exactly one diary entry per checkpoint.
 - Keep sources in content (drawer IDs, wikilinks) — same as research output.
-- Runtime facts (ports, credentials, docker) go here only — never markdown.
+- Record setting names and safe runtime facts only. Never record credentials.
 
 ## Per-phase map
 
 | Checkpoint | File to palace |
 | --- | --- |
 | after 1 | project, tier, entities, repos, mcp-mode default, rooms source → `decisions` |
-| after 2b | track findings + merged synthesis, gaps, conflict resolutions → `documentation` |
+| after 2b | unique track findings, new synthesis, gaps, conflict resolutions → `documentation` |
 | after 3 | current state (code facts) → `documentation` |
 | after 5 | chosen approach, plan decisions → `decisions` |
 | after 7 | final decisions, wiki pages written, session close → `decisions` + diary |

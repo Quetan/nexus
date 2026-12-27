@@ -4,8 +4,7 @@ description: >
   Use when starting a new task that needs institutional context before
   implementation — any project with MemPalace + Obsidian LLM Wiki, even if the
   user doesn't name a specific project. Triggers on "/nexus", "nexus research",
-  "собери контекст", "исследуй перед реализацией", or any task in a tracked
-  project workspace. Do NOT use when only vault operations (write/query/lint) are needed
+  "собери контекст", "исследуй перед реализацией", when prior decisions or cross-service constraints matter. Skip routine edits. Do NOT use when only vault operations (write/query/lint) are needed
   without research flow. Requires: research-mempalace,
   research-wiki, research-synthesize, research-brief, research-plan, vault-query,
   vault-write, vault-lint, vault-index.
@@ -37,31 +36,17 @@ requester-localized plan, then stop; do not write code without explicit approval
   internal handoffs only.
 - Phase 4 is internal input only. Phase 5 is the sole user-facing research emission.
 
-## Workflow Checklist
+## Workflow
 
-### Session bootstrap + decompose
-- [ ] Phase 1: Session bootstrap + decompose — mcp-mode default, manifest, entities, tier
-- [ ] MemPalace checkpoint after Phase 1 — scope → `decisions` [ref]
-
-### Vault Research — NO code until synthesis
-- [ ] Phase 2a: research-mempalace + research-wiki (via vault-query) — per subagent matrix
-- [ ] Phase 2b: research-synthesize — merge, newer-wins, gaps
-- [ ] MemPalace checkpoint after Phase 2b — facts + gaps → `documentation` [ref]
-
-### Code Exploration — only after Phase 2b
-- [ ] Phase 3: Code exploration guided by vault findings (`explore` subagent)
-- [ ] MemPalace checkpoint after Phase 3 — current state → `documentation` [ref]
-
-### Deliverables
-- [ ] Phase 4: research-brief — internal, sourced context
-- [ ] Phase 5: research-plan — one localized context-and-plan emission
-- [ ] MemPalace checkpoint after Phase 5 — plan decisions → `decisions` [ref]
-- [ ] Phase 6: Handoff — wait for user approval; implement from internal context (Phases 2–4), not Phase 5 text alone
-
-### Post-delivery
-- [ ] Phase 7: Wiki capture if significant new knowledge
-  - Delegate to `vault-write` for direct wiki writing with user approval
-- [ ] MemPalace checkpoint after Phase 7 — final decisions + session close → `decisions` + diary [ref]
+| Phase | Owner |
+| --- | --- |
+| 1 | Parent: classify and checkpoint |
+| 2a | Research tracks, inline for light or parallel agents for medium/full |
+| 2b | Parent: synthesize and checkpoint |
+| 3 | Client code explorer, then checkpoint; skip for light |
+| 4–5 | Parent: brief and localized plan, then checkpoint |
+| 6 | Approved implementation by workers |
+| 7 | Approved vault capture, then checkpoint |
 
 ### Phase 1 — Session Bootstrap & Classify Request
 
@@ -94,6 +79,7 @@ Default **medium**. User may force full ("сделай полное исслед
 Load when needed:
 - [Subagent prompts](references/subagent-prompts.md) — before Phase 2a dispatch (A+B only)
 - [Code exploration prompt](references/code-exploration-prompt.md) — before Phase 3
+- [Fallback prompts](references/fallback-prompts.md) — only if a generic research agent is needed
 - [MemPalace logging](references/mempalace-logging.md) — before first checkpoint
 
 ### Phase 2a — Vault Research (parallel)
@@ -105,20 +91,20 @@ Load when needed:
 | medium·full / 3 | 1× runtime code-exploration agent | Use the client's built-in read-only explorer |
 | 2b / 4 / 5 | Parent + skill — no Task | — |
 
-Medium/full: dispatch A+B in one message. No code in Phase 2a (except 1–2 peek files).
+Medium/full: dispatch A+B in one message. No code in Phase 2a. If capacity is limited, run tracks sequentially.
 **Preflight required:** run the [subagent prompts](references/subagent-prompts.md)
-preflight first. Both named profiles must be installed with a `model`, and the model
-used per track is reported. A missing profile silently runs that track on the parent
+preflight first. Both named profiles must be installed with a `model`. Keep model details in
+internal context and report only confirmed substitutions to the requester. A missing profile silently runs that track on the parent
 model. Pass `vault_access` to the wiki track; resolve local consent in the parent,
 resume only that track, and reuse access decisions for capture/lint/index.
 
 All research and Phase 3 handoffs use:
 
 ```json
-{"status":"success|partial|failed","findings":[],"gaps":[]}
+{"status":"success","findings":[],"gaps":[]}
 ```
 
-Completed MCP/local coverage is `success`; limited coverage is `partial`;
+Choose status from `success`, `partial`, `failed`. Completed MCP/local coverage is `success`; limited coverage is `partial`;
 unavailable/skipped access after fallback is `failed`. Record local use and known
 limitations in `gaps`; empty results remain `success` with topic gaps. Promote a
 gap to a blocker only if it prevents a specific plan step; research-synthesize
@@ -135,7 +121,7 @@ or other external evidence. Record the gate value in every dispatched research p
 - Resolve contradictory records by newer date only across sources (MemPalace versus wiki).
 - Never choose a winner for a conflict within the wiki. Preserve both dated claims,
   mark the relevant step blocked, and ask the requester to resolve it.
-- Equal or missing cross-source dates are also blockers; never infer a winner.
+- Equal or missing claim dates are blockers; never infer a winner from filing or page dates.
 
 ### Phase 6 — Delegation and verification
 
@@ -145,7 +131,7 @@ which retain technical paths and commands. Build subtasks with file ownership,
 specific edits, dependencies and verification. Dispatch independent subtasks in
 parallel to `nexus-implementer`; sequence dependent or overlapping edits. Use one
 implementer for indivisible work. Review each result and run integrated checks.
-Provide each worker the approved scope and relevant internal context. Record
+Do not dispatch blocked steps or their dependents until the requester resolves the blocker. Independent approved steps may proceed. Provide each worker the approved scope and relevant internal context. Record
 changed files and checks from observed results. If dispatch is unavailable,
 report the blocked subtask and wait for an available implementer. The parent
 must never edit files or run mutating commands. Delegate authorized writes,
@@ -161,39 +147,16 @@ bugfixes with no new durable knowledge unless the requester asks for capture.
 
 ### MemPalace Logging (throughout)
 
-After each checkpoint phase (1, 2b, 3, 5, 7), call `mempalace_checkpoint` —
+After each completed checkpoint phase (1, 2b, 3, 5, 7), delegate to a write-capable worker and call `mempalace_checkpoint` —
 decisions → `decisions` room, findings → `documentation` room, one diary entry
 per checkpoint. MemPalace is the full work log; the wiki stays curated-only.
-See [MemPalace logging](references/mempalace-logging.md).
+Reuse the worker when possible. On uncertain completion check for the matching entry before retrying; otherwise report the gap. See [MemPalace logging](references/mempalace-logging.md).
 
 ## Pre-delivery Validation
 
 - [ ] Bootstrap done (default mcp-mode; no availability pings); vault before code
 - [ ] Vault access propagated; parent resolves consent before local reads; skips/limits recorded
-- [ ] Tracks and subagent types match tier matrix; Phase 3 = `explore`; profiles carry a model
+- [ ] Tracks and subagent types match tier matrix; Phase 3 uses the client explorer; profiles carry a model
 - [ ] Medium/full: 2–3 plain-language Context paragraphs, 3–7 steps, verification with file paths and edits (no citations or commands in Phase 5)
 - [ ] Light: 3–5 plain-language lines only; Phase 5 sole user-facing emission
-- [ ] No code without approval; Phase 7 noted; checkpoints 1/2b/3/5/7 logged
-
-## Anti-patterns
-| Rationalization | Reality |
-| --- | --- |
-| "I know the schema" / "grep first" | Palace and wiki before code |
-| "Skip fallback handling after wiki MCP failure" | Parent resolves local access; record skip if unusable/declined |
-| "Show findings" / "too small to log" | Emit tier plan only; checkpoint every phase |
-| "Always onboarding-harness" | Diagnostic only until a real MCP call fails |
-| "explore for wiki/MemPalace" | `explore` is Phase 3 codebase only |
-
-## Quick Reference
-
-| Phase | Action | Delegates to |
-| --- | --- | --- |
-| 1 | Bootstrap + decompose | self (optional `onboarding-harness` on path errors) |
-| 2a | Vault research | `research-mempalace` + `research-wiki` (Task / inline per matrix) |
-| 2b | Synthesize | `research-synthesize` |
-| 3 | Code | Task `explore` |
-| 4 | Brief | `research-brief` (internal context) |
-| 5 | Plan | `research-plan` (single final emission) |
-| 6 | Approved implementation and integration | `nexus-implementer` per independent subtask; parent coordinates |
-| 7 | Wiki capture | `vault-write` (direct) |
-| CP | MemPalace checkpoint (after 1, 2b, 3, 5, 7) | Delegate `mempalace_checkpoint` to a write-capable worker |
+- [ ] No code without approval; Phase 7 noted; completed checkpoints logged

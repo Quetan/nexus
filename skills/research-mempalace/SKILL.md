@@ -51,9 +51,9 @@ and prior work. Choose the read tool that fits the question and return sourced f
 
 ```json
 {
-  "status": "success" | "partial" | "failed",
+  "status": "success",
   "findings": [
-    {"fact": "<plan-relevant fact>", "source": "drawer:<id>", "date": "YYYY-MM-DD or empty string when unknown"}
+    {"fact": "<plan-relevant fact>", "source": "drawer:<id>", "date": ""}
   ],
   "gaps": ["<topic>", "<topic2>"]
 }

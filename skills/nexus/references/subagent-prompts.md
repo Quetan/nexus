@@ -1,6 +1,6 @@
 # Subagent Prompts — Phase 2a Vault Research
 
-Load **only** when dispatching medium/full Phase 2a (not for light inline).
+Load when dispatching medium/full Phase 2a or Phase 6.
 
 ## Phase 6 implementation dispatch
 
@@ -33,45 +33,17 @@ report the blocker. Never grant implementation permissions to research profiles.
   Keep the completed track and record the fallback in the internal handoff.
 - If the runtime reports that it substituted a model, keep usable findings and
   record the actual model in the internal handoff. Do not rerun that track.
-- Fallback `generalPurpose`: send the compact prompt template for that track.
+- For generic fallback, send the compact prompt for that track.
 - Never use `explore` for MCP research.
 
 ## Preflight (required, before every Phase 2a dispatch)
 
-Profiles ship inside this skill, so a bare skill install is enough to restore
-them. Run the check from the installed skill, naming your own client:
-
-```bash
-python3 ~/.agents/skills/nexus/scripts/sync-agents.py --check --client codex
-```
-
-(`cursor`, `claude` for the other clients. Without `--client` the script only
-touches clients already present on the machine, which silently passes on a fresh
-device — so pass your client explicitly.)
-
-| Client      | Installed profile                  | Model field       |
-| ----------- | ---------------------------------- | ----------------- |
-| Codex       | `~/.codex/agents/nexus-*.toml`     | `model = "..."`   |
-| Cursor      | `~/.cursor/agents/nexus-*.md`      | `model: ...`      |
-| Claude Code | `~/.claude/agents/nexus-*.md`      | `model: ...`      |
-
-- Check passes → dispatch. Check fails → rerun the same command without
-  `--check`, then `--check` again. Still failing → run only the affected track
-  inline on the parent model.
-- Script missing in the installed skill → that copy predates the profile layout;
-  reinstall it (`npx skills add <nexus-path-or-repo> -g -a <client> -y`) before
-  dispatching, because such a copy has no profiles at all.
-- A profile without `model` is not a minor gap: the client inherits the parent
-  model and the track silently runs on the wrong one. Fix it before dispatch.
-- **Report the model.** Name the configured model per track in the internal
-  handoff and in the Phase 5 emission (one clause is enough). If the client
-  shows a different model for the subagent thread — Codex prints it in the
-  thread header, e.g. `GPT-6.3 Astra · Высокое` — record the substitution and
-  tell the requester. Never state a model you did not confirm.
-- Codex resolves `model` from the profile; a project `.codex/agents/` only
-  applies when the working directory is this repo, so the user-level copy is
-  what runs everywhere else.
-
+Locate `scripts/sync-agents.py` relative to the active nexus SKILL.md. Run its
+read-only `check --client <client> --scope <global|project>` for the active scope.
+Use `--project-root <path>` when needed. Never install or
+repair profiles during research. On failure run only the affected track inline
+and record the fallback. Report configured and confirmed models separately;
+mention only confirmed substitutions in the final plan.
 
 ## Scope payload (custom agents)
 
@@ -103,49 +75,8 @@ The parent owns the local-fallback question. Children forward access changes or
 approval needs in `gaps`; the parent retains the context and resumes only the wiki
 track after answering, preserving completed work from the other track.
 
-## Compact prompts (generalPurpose fallback only)
-
-### A — MemPalace
-
-```
-MemPalace research track. Batch the full scope in this one run. No code.
-
-wing: {project}; question: {research question}; entities: [...]; repos: [...]; rooms: [...]
-
-Choose the smallest fitting read: search short queries in the relevant room (limit=3
-for an entity, 5 for a topic/ticket) for source text and decisions; KG (max 10
-relations) for known relationships; diary
-(last_n=3) only for recent continuity by a known agent. Do not call search and KG for
-every entity. Search first; retry with candidate_strategy="union" for missed exact IDs,
-filenames, or ticket numbers. If results are noisy, set max_distance explicitly; no
-universal threshold is established. Verify manifest content before using it. Use the
-confirmed source date only, and an empty date when unknown. For multiple known drawer
-IDs, use mempalace_get_drawers when available. Make one extra targeted read only to
-close a plan-relevant gap; if an optional parameter fails, retry default search once.
-
-Return ONLY JSON:
-{"status":"success|partial|failed","findings":[{"fact":"...","source":"drawer:<id>","date":"YYYY-MM-DD or empty string when unknown"}],"gaps":["..."]}
-MAX 10 plan-relevant findings. Empty=success+gaps. MCP down=failed.
-```
-
-### B — Wiki
-
-```
-Wiki research via vault-query (batch once). No code. Vault-only unless allow_external=true.
-mcp-mode: repo-bound (wiki/ MCP prefix).
-
-project: {project}; entities: [...]; topics: [...]; ticket_ids: [...]; allow_external: {true|false}
-vault_access: {mode, local_root, local_consent} (forward to vault-query)
-
-Run vault-query once for the full question list. It owns note discovery and reads.
-
-Return ONLY JSON:
-{"status":"success|partial|failed","findings":[{"fact":"...","source":"wiki:<path>","date":"YYYY-MM-DD"}],"gaps":["..."]}
-MAX 10. Within-wiki conflict: both dated claims + gap (no winner). Empty=success+gaps.
-Follow shared vault access handling on MCP failure; parent asks about local use.
-Approved local coverage can succeed. Limited coverage=partial; wholly unavailable/
-skipped access=failed+reason in gaps. Return approval needs/access changes and
-local-use/freshness limitations in gaps; never read local content before consent.
-```
-
-Phase 3: load `code-exploration-prompt.md`; required type `explore`.
+Use the [fallback prompts](fallback-prompts.md) only when dispatching a generic
+agent with a separately selectable model. For Codex the generic agent is
+`default`; for Claude Code it is `general-purpose`; Cursor uses its available
+general-purpose role. Validate the returned JSON and retry formatting once on
+the same agent. Preserve completed tracks on failure and report gaps.

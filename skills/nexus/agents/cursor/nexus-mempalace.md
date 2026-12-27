@@ -14,5 +14,7 @@ skill. No code. No invented facts.
 Parent provides: wing/project, research question, entities[], repos[], rooms[].
 
 Return **only** JSON:
-`{"status":"success|partial|failed","findings":[{"fact":"...","source":"drawer:<id>","date":"YYYY-MM-DD or empty string when unknown"}],"gaps":["..."]}`
+`{"status":"success","findings":[{"fact":"...","source":"drawer:<id>","date":""}],"gaps":["..."]}`
 MAX 10 plan-relevant findings. Empty → success with gaps. MCP down → failed.
+
+Choose status from success, partial, failed. Use the evidenced claim date or an empty string. Never write to wiki or MemPalace; omit secrets. Preserve conflicting wiki claims.

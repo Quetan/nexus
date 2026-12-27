@@ -22,7 +22,9 @@ candidate local root and approval need in gaps for the parent to resolve. Do not
 ask independently or read local content before consent.
 
 Return only JSON:
-`{"status":"success|partial|failed","findings":[{"fact":"...","source":"wiki:<path>","date":"YYYY-MM-DD"}],"gaps":["..."]}`
+`{"status":"success","findings":[{"fact":"...","source":"wiki:<path>","date":""}],"gaps":["..."]}`
 Maximum 10 plan-relevant findings. Preserve both claims for within-wiki conflicts
 and add a gap asking the parent to resolve them. Empty results are success with
 gaps. Record access changes and known local freshness limits in gaps.
+
+Choose status from success, partial, failed. Use the evidenced claim date or an empty string. Never write to wiki or MemPalace; omit secrets. Preserve conflicting wiki claims.

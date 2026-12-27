@@ -22,9 +22,11 @@ this track with updated context. Do not ask independently or read local content
 before consent. Reuse approved/declined access for the task.
 
 Return **only** JSON:
-`{"status":"success|partial|failed","findings":[{"fact":"...","source":"wiki:<path>","date":"YYYY-MM-DD"}],"gaps":["..."]}`
+`{"status":"success","findings":[{"fact":"...","source":"wiki:<path>","date":""}],"gaps":["..."]}`
 MAX 10 plan-relevant findings. Within-wiki conflicts: both dated claims + gap
 (requester must resolve). Empty → success with gaps. Completed MCP/local coverage → success; limited
 coverage → partial; wholly unavailable/skipped access → failed with reason in
 gaps. Return access changes, local use and known freshness limitations in gaps;
 keep the JSON shape unchanged.
+
+Choose status from success, partial, failed. Use the evidenced claim date or an empty string. Never write to wiki or MemPalace; omit secrets. Preserve conflicting wiki claims.
