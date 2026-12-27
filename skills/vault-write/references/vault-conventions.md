@@ -15,7 +15,8 @@ These rules apply to new drafts. Existing violations are reported by
 - **Concept:** `type: concept`, a `date: YYYY-MM-DD`, and a parent Topic link.
 
 **Enforcement:** 🔴 `vault-write` adds the current date to a new Concept when
-missing and removes `date` from a Topic with a warning.
+missing and removes `date` from a Topic with a warning. Resolve the Concept parent before saving.
+Use `updated` for meaningful changes and `aliases` for known alternate names.
 
 ## 0.2 Lifecycle
 

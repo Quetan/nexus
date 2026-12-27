@@ -45,7 +45,7 @@ Load when needed:
 5. **Draft** — use wiki-semantic paths and a Sources table; reject impure wiki content.
    For session work, include changed files, adopted decisions, and work results
    in a Task page, following the [write protocol](references/write-protocol.md).
-   Include a FAQ on every page, including updates and material-only captures.
+   Include a FAQ only for distinct evidence-backed reader questions. Preserve useful existing answers.
 6. **Wait for user** — `save` / `edit` / `skip`.
 7. **On save** — write and read back pages through the selected backend; pass
    `vault_access` to `vault-index` and use its index/log verification result.
@@ -66,7 +66,7 @@ Use requester-localized column labels:
 
 - Draft before write. No silent writes.
 - No `UNVERIFIED` claim ever asserted as fact.
-- User session facts override vault for write content.
+- Attribute user decisions explicitly. Supplied documents retain their own provenance.
 - Frontmatter dates: `YYYY-MM-DD`; Decision/Task filenames: `DD-MM-YYYY`.
 - Wikilinks: wiki-semantic (no `wiki/` prefix). MCP wiki paths: `wiki/...` — see [mcpvault.md](references/mcpvault.md).
 - Wiki Purity is a hard gate: reject new `[[raw/...]]`, `Raw Sources` headings, and ingest-status markers.

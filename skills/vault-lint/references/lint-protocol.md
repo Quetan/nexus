@@ -13,7 +13,8 @@ bundled fallback linked from this skill's `SKILL.md`.
 - Method: check backlinks for each page in project/ dirs
 
 ### Staleness
-- Pages not updated > 90 days from `date` in frontmatter
+- Living pages with `updated` older than 90 days. Without it, report unknown freshness.
+- Frozen historical decisions do not expire based on their creation date.
 - Mark as WARN (not FAIL — old pages may still be correct)
 
 ### Contradictions
@@ -70,7 +71,7 @@ bundled fallback linked from this skill's `SKILL.md`.
 
 ### Missing Hubs (Convention 0.5)
 - Entities with at least five backlinks from Concept pages need `00_Index.md`.
-- Extract all `[[Entity]]` wikilinks from `library/*/Concepts/**/*.md` and `projects/*/Concepts/**/*.md`
+- Resolve actual wikilink targets including aliases and anchors from `library/*/Concepts/**/*.md` and `projects/*/Concepts/**/*.md`
 - Count backlinks per Entity (how many different Concept files mention it)
 - For each Entity with ≥5 backlinks:
   - Check existence of `00_Index.md`:
@@ -113,12 +114,7 @@ bundled fallback linked from this skill's `SKILL.md`.
 - <path> — <issue>
 ```
 
-## Log Update
+## Logging
 
-Append to `wiki/log.md` through MCP or `<local_root>/log.md` in approved local
-mode, using wiki-semantic wikilinks; read back the entry to verify. Apply shared
-write recovery on uncertainty; skipped access performs no log write:
-
-```
-## [YYYY-MM-DD] HH:MM — lint — <summary>
-```
+Lint never writes. If requested, propose a log entry through vault-write and
+wait for save. Use the selected backend binding.

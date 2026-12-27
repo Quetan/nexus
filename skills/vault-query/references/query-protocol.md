@@ -24,14 +24,15 @@ For a batch call from `research-wiki`, return this JSON contract:
 
 ```json
 {
-  "status": "success|partial|failed",
+  "status": "success",
   "findings": [
-    {"fact": "<plan-relevant fact>", "source": "wiki:<path>", "date": "YYYY-MM-DD"}
+    {"fact": "<plan-relevant fact>", "source": "wiki:<path>", "date": ""}
   ],
   "gaps": ["<topic>"]
 }
 ```
 
+- Use the claim date only when supported; otherwise use an empty string.
 - Process all `questions[]` in one invocation; batch setup does not reduce
   per-topic depth.
 - Cap `findings[]` at 10. Completed MCP/local coverage is `success`; limited

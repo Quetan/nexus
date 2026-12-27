@@ -30,7 +30,7 @@ This is intentional — Entity/Concept/Topic don't use date in filename at all.
 ```yaml
 ---
 title: "<name>"
-date: YYYY-MM-DD
+date: "YYYY-MM-DD"
 project: <project-slug>
 type: entity
 entity_type: service | person | tool | team | library
@@ -44,9 +44,10 @@ related: []
 ```yaml
 ---
 title: "<name>"
-date: YYYY-MM-DD
+date: "YYYY-MM-DD"
 project: <project-slug>
 type: concept
+parent: "[[topic/path]]"
 status: active
 lifecycle: frozen   # default for dated concepts
 tags: [concept, project/<slug>]
@@ -58,7 +59,7 @@ related: []
 ```yaml
 ---
 title: "<decision title>"
-date: YYYY-MM-DD
+date: "YYYY-MM-DD"
 project: <project-slug>
 type: decision
 status: active
@@ -86,7 +87,7 @@ Note: Topic frontmatter has **no `date` field** (convention 0.1).
 ```yaml
 ---
 title: "<task title>"
-date: YYYY-MM-DD
+date: "YYYY-MM-DD"
 project: <project-slug>
 type: task
 status: active
@@ -98,6 +99,8 @@ related: []
 There is no `type: source` template. Curate external material into typed pages.
 
 ## General Rules
+- `updated`: quoted date of meaningful change, distinct from claim date.
+- `aliases`: list of known alternate names when useful.
 - `title`: always quoted, required
 - `date`: always quoted, format per page type
 - `project`: lowercase-dashes slug, required

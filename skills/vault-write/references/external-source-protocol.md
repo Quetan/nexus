@@ -11,8 +11,8 @@ from another session. Curate the material directly into typed pages under
 1. **Identify provenance** — record the source kind and any stable URL, title,
    author, or retrieval date available in the material.
 2. **Extract claims** — distinguish direct source statements from inferences.
-   Tag source-backed claims `user:` when supplied by the requester; otherwise
-   use `UNVERIFIED` until corroborated. Tag wiki-derived claims `vault:` with a
+   Tag direct requester statements `user:`. Attribute supplied documents to their
+   authors and mark uncorroborated claims `UNVERIFIED`. Tag wiki-derived claims `vault:` with a
    wikilink. Use `tool:` only for directly observed session actions or results
    under the [write protocol](write-protocol.md); retrieving an external claim
    with a tool does not by itself corroborate that claim.

@@ -43,7 +43,8 @@ Load when needed:
    (MCP `search_notes` with `pathPrefix`, or local filenames and content).
    Prefer note paths and titles that match the ticket or key term. Widen
    once if the initial search misses expected context.
-3. Read the matching notes as evidence, including Task pages. Read ≤5
+3. Read the matching notes as evidence, including Task pages. Reuse unchanged
+   paths within a batch; invalidate on writes. Read ≤5
    pages in full per question; for other candidates use the title and
    opening paragraph. Follow backlinks only when they help answer.
 4. Synthesize with full-path wikilink citations. Record coverage gaps and
@@ -65,14 +66,16 @@ For a batch call from `research-wiki`, return JSON only:
 
 ```json
 {
-  "status": "success|partial|failed",
+  "status": "success",
   "findings": [
-    {"fact": "<plan-relevant fact>", "source": "wiki:<vault-relative-path>", "date": "YYYY-MM-DD"}
+    {"fact": "<plan-relevant fact>", "source": "wiki:<vault-relative-path>", "date": ""}
   ],
   "gaps": ["<topic>"]
 }
 ```
 
+Use the evidenced claim date or an empty string when unknown. Page creation and
+updated dates do not establish the claim date. Preserve archived status in facts.
 Cap batch findings at 10. Completed local or MCP coverage is `success`; limited
 coverage is `partial`; wholly unavailable/skipped access is `failed` with the
 reason in `gaps`. Empty results are `success` with topic gaps. Record local use
@@ -83,7 +86,7 @@ that requester resolution is required, and do not select a winner.
 
 ## Conflict Handling
 
-If two vault sources disagree → show both claims with frontmatter dates and ask
+If two vault sources disagree → show both claims with evidenced dates and ask
 user. Do not silently pick newer.
 
 **Rationale:** Within-wiki conflicts need manual resolution — the vault is

@@ -59,12 +59,16 @@ For pasted files, URLs, and other external material, require these sections only
 when the capture also includes session work. Preserve the existing page types
 for material-only captures.
 
-## FAQ
+## Page selection and FAQ
 
-Every new or updated page must contain a localized FAQ section. Answer likely
-reader questions using the page evidence, including limitations where relevant.
-Preserve useful existing answers and merge duplicates. If evidence is missing,
-state what remains unknown without inventing an answer.
+Before drafting, search titles, paths and aliases in the project. Update a
+compatible living page, link a distinct result, or skip already covered material.
+Show the choice and reason. Ask when identity is ambiguous. A shared ticket alone
+does not establish identity. Never create pages for secrets or transient noise.
+For Concept require a resolvable parent Topic link. Include an index link and
+meaningful outgoing links when targets exist. Show changes to linked pages.
+Add a localized FAQ only for distinct evidence-backed questions. Preserve useful
+existing answers and merge duplicates.
 
 For session Tasks, reconcile Changed files against observed diffs and all worker
 results before approval. Include both paths for renames. Missing evidence is
@@ -78,7 +82,10 @@ inferred, ask once before drafting.
 ```markdown
 ---
 title: "<short title>"
-date: YYYY-MM-DD                # for Concept/Decision/Task/Entity
+date: "YYYY-MM-DD"              # for Concept/Decision/Task/Entity
+updated: "YYYY-MM-DD"           # meaningful changes
+aliases: []                     # known alternate names
+parent: "[[topic/path]]"         # Concept only
 project: <project-slug>
 type: entity|concept|decision|task|topic
 status: active
@@ -95,7 +102,7 @@ related: []
 ## <Localized details heading>
 <bullets, tables, code blocks as needed>
 
-## FAQ
+## FAQ                            # only when useful
 ### <Localized question>
 <Answer grounded in evidence>
 
@@ -111,7 +118,7 @@ related: []
 ## Save Flow
 
 1. Validate the draft against Wiki Purity and archive placement before showing it.
-2. Show the **wiki-semantic** path and full draft for every page
+2. Show the **wiki-semantic** path, full draft and planned index/log changes for every page
    (example: `projects/<p>/Tasks/foo-11-08-2026`).
 3. Wait for `save`, `edit`, or `skip`.
 4. On `save`, reuse the selected `vault_access` backend:
@@ -120,12 +127,15 @@ related: []
      Never use bare `projects/...` in this mode. Confirmed `wiki-bound` MCP
      omits the prefix; local mode uses `<absolute-local-wiki-root>/<draft-path>.md`.
    - Read existing targets before updating; preserve unrelated content.
+   - Recheck the target against the draft base before writing. If changed,
+     stop and show a revised diff. Use exact patches where possible.
+   - Read back and verify the entire approved change and preserved content
+     before indexing. Check sources, links, metadata and session results.
    - Call `vault-index` with command=`write`, description, created/updated pages
      (wiki-semantic paths), project slug, and the same `vault_access` context.
    - Read back every created/updated page through the selected backend.
-     Compare its FAQ and, for session Tasks, each changed file entry against
-     the approved draft and observed changes. Report missing or altered entries
-     as incomplete and follow write recovery before retrying.
+     Recheck the approved content and report missing or altered entries as
+     incomplete. Follow write recovery before retrying.
      `vault-index` owns index/log read-back; use its verified-path and failure
      summary without repeating those reads. Mark capture complete only when
      every expected page and index/log update is verified.

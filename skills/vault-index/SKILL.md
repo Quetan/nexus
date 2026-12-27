@@ -4,7 +4,7 @@ compatibility: mcpvault MCP, or an existing local vault with requester consent.
 description: >
   Use when updating vault index.md, log.md, or projects/{project}/00_Index.md after
   vault-write operations. Called automatically by vault-write. Standalone use:
-  when manually fixing index drift or log entries. Wikilinks omit `wiki/`
+  only with an explicitly approved change package. Wikilinks omit `wiki/`
   prefix; MCP paths use `wiki/log.md`, `wiki/index.md`,
   `wiki/projects/{project}/00_Index.md`.
 ---
@@ -20,7 +20,8 @@ the reason and skips vault operations. Under nexus, the parent owns local consen
 
 ## Process
 
-1. Route each saved page by its wiki-semantic path to the owning
+1. Require save for the displayed index and log changes. Query and lint never authorize writes.
+   Route each verified saved page by its wiki-semantic path to the owning
    `projects/<project>/00_Index.md` or `library/<Topic>/00_Index.md`.
    Use the selected backend and its binding. MCP repo-bound paths start
    with `wiki/`; wiki-bound and local paths use the wiki root directly.
@@ -30,7 +31,9 @@ the reason and skips vault operations. Under nexus, the parent owns local consen
    missing. Move an existing Task entry into the task section if needed.
    Preserve unrelated sections. If no index exists, create it and add
    its navigation link to the home index for a project or to
-   `library/00_Index.md` for a library topic.
+   `library/00_Index.md` for a library topic. For a Topic index itself, link it
+   from the parent library index, never to itself. Check parent links even if
+   the topic index already exists.
 3. Add a log entry to `log.md`. The home `index.md` holds navigation to
    project indexes, the library, and the log. Change it only when those
    navigation targets change.
@@ -63,7 +66,7 @@ Use the time of the event, and avoid adding a duplicate entry on retry.
 
 ## Input
 
-Command (`write`, `lint`, or `query`), description, created or updated
+Approved write package, description, verified created or updated
 wiki-semantic page paths and titles, and inherited `vault_access` when
 available. Keep existing legacy source material intact. Reject new index
 entries containing external staging links, `Raw Sources`, or ingest-status

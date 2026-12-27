@@ -33,8 +33,9 @@ consent uses that root directly, without another MCP attempt or consent question
    probes. Missing MCP tools or a connection/service failure triggers fallback.
    Empty search results do not. A missing note/path or invalid tool argument
    alone is not evidence that MCP is down; resolve it within the selected backend.
-2. On MCP unavailability, check the known local path from task/configuration,
-   then `~/Development/obsidian-vault/wiki/`. Expand `~` to an absolute path.
+2. On MCP unavailability, use the task root, then `NEXUS_WIKI_ROOT` (absolute
+   wiki content directory), then `~/Development/obsidian-vault/wiki/`. An invalid
+   configured root is a gap, not consent to another root. Expand `~` in the default.
    A known vault repository path maps to its `wiki/` child; an explicit wiki
    root is used directly. Check directory existence/access metadata only at
    this point; do not read note content or write anything before consent.

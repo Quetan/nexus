@@ -5,8 +5,7 @@ description: >
   Use when checking Obsidian LLM Wiki health — orphan detection, staleness,
   contradictions, coverage gaps, index drift, broken wikilinks. Triggers on
   "check wiki health", "lint vault", "wiki health check", "проверь вики".
-  Report only — never creates, edits, or deletes pages. Appends summary to
-  vault log.md.
+  Report only. Never writes to the vault.
 ---
 
 # vault-lint
@@ -21,7 +20,7 @@ the reason and skips vault operations. Under nexus, the parent owns local consen
 ## What it does
 
 Run health checks on the Obsidian LLM Wiki. Reports issues without making
-changes. Appends a summary entry to vault `log.md`.
+changes.
 
 ## Checks
 
@@ -47,14 +46,12 @@ Load when needed:
 
 ## Process
 
-1. Run each check sequentially through the selected backend
+1. Run the [structural checker](scripts/lint.py) once on an approved local root.
+   For MCP, use it only with already authorized note content supplied on stdin.
+   Report incomplete coverage when the backend cannot enumerate all pages.
 2. For each check: PASS / WARN / FAIL
 3. On WARN/FAIL: list items with full vault paths
-4. Append summary to `wiki/log.md` in MCP mode or `<local_root>/log.md` in
-   approved local mode; read back to verify. Wikilinks omit the `wiki/` prefix.
-5. Present report to user
-
-On an uncertain log write, load bundled [write recovery](references/vault-access.md#write-recovery).
+4. Present report to user. Leave any proposed logging to a separate approved vault-write.
 
 ## Output
 
@@ -77,9 +74,8 @@ On an uncertain log write, load bundled [write recovery](references/vault-access
 ## Constraints
 
 - Report only — never create, edit, or delete pages
-- Only append to `wiki/log.md` (no other writes)
+- No writes, including log entries.
 - If access is skipped, report checks as not performed with the reason; do not
-  fabricate PASS results or attempt a log write. If only logging fails, retain
-  the completed check report and explicitly report the unverified log update.
+  fabricate PASS results.
 - Do not turn legacy Wiki Purity findings into failures or propose automatic
   migrations.
