@@ -1,151 +1,119 @@
-# nexus — Atomic Skills for Institutional Memory
+# Nexus
 
-`nexus` is an eleven-skill system that gathers institutional context before
-implementation and captures approved, durable knowledge in an Obsidian wiki.
-It combines MemPalace with a wiki-backed research flow.
-
-## Skills
-
-| Skill | Purpose |
-| --- | --- |
-| `nexus` | Orchestrate research and the final plan |
-| `onboarding-harness` | Optional diagnostic for MCP / vault binding |
-| `research-mempalace` | Extract MemPalace findings |
-| `research-wiki` | Extract wiki findings through `vault-query` |
-| `research-synthesize` | Merge findings and expose material conflicts |
-| `research-brief` | Produce internal plan context |
-| `research-plan` | Emit one requester-localized plan |
-| `vault-query` | Perform focused wiki research |
-| `vault-write` | Curate approved typed wiki pages |
-| `vault-index` | Maintain indexes and the log |
-| `vault-lint` | Report wiki health issues |
-
-## Research Flow
-
-```mermaid
-graph TD
-  N[nexus] --> M[research-mempalace]
-  N --> W[research-wiki]
-  W --> Q[vault-query]
-  N --> S[research-synthesize]
-  N --> B[research-brief]
-  N --> P[research-plan]
-  N -.->|diagnostic only| O[onboarding-harness]
-```
-
-Session start assumes MCP is available and defaults to `mcp-mode=repo-bound`.
-No mandatory availability ping. Manifest lookup runs only when project/rooms are
-ambiguous. Medium/full Phase 2a uses the parallel `nexus-mempalace` and
-`nexus-wiki` agents, each on the model declared in its client agent profile
-(Codex: GPT-6 Luna High, Cursor: standard Composer 2.5, Claude Code: Haiku at
-default effort). The parent session model performs synthesis and writes the
-final plan. A preflight verifies both profiles are installed with a `model` and
-names the model used per track in the answer; a missing profile would otherwise
-run that track silently on the parent model. If a named agent cannot launch, run
-only its missing track on the parent model and note the fallback. Phase 3 uses
-the runtime's code-exploration agent. Light runs one research track inline on
-the parent.
-`research-plan` emits the only final user-facing response — plain language in the
-requester's locale, with verified file paths and required edits for implementation
-subtasks, without source citations or shell commands.
-Instruction prose and inter-skill handoffs remain English with full technical
-detail. Light requests receive 3–5 concise lines. Medium and full requests
-receive Context, 3–7 steps, and verification — all human-readable.
-After approval, independent implementation subtasks run through
-`nexus-implementer` profiles using the same client models as wiki research.
-The parent coordinates dependencies and verifies diffs and checks without
-editing files. Corrections go back to the owning worker. The
-profile sync script already discovers all bundled profiles.
-
-## Wiki Capture
-
-```text
-session work, pasted material, files, or URLs
-                  │
-                  ▼
-          vault-write (draft + approval)
-                  │
-                  ▼
-        wiki/<typed page> ──▶ vault-index
-```
-
-`vault-write` is the only capture path. It drafts typed Entity, Concept,
-Decision, Task, or Topic pages, records evidence, and writes only after the
-requester approves. New wiki content must pass Wiki Purity: do not add
-external-staging links, source queues, or lifecycle markers. Existing
-historical artifacts remain lint-only `[LEGACY]` findings.
-
-Every created or updated page includes a FAQ. Read-back verifies the FAQ
-and the approved file entries for session Tasks.
-
-Session captures include changed files (repository, relative path, change and
-purpose), adopted decisions with rationale, and work results with checks actually
-run, limitations, and remaining work. Keep these details in a Task page; link
-independently significant Decision pages. Direct file/diff/command observations
-use `tool:` evidence. The save reply contains status and page links only.
-
-Wikilinks are wiki-semantic (`[[projects/<p>/Entities/<name>]]`); in
-repo-bound mode MCP file paths start with `wiki/`.
-
-If mcpvault tools are missing or the connection fails, check for an existing local
-vault and ask before reading its contents or writing to it. The parent handles
-this question once per task and shares the selected backend, absolute wiki root,
-and consent through `vault_access`. On refusal or no usable local copy, record
-the reason, skip vault operations, and continue independent work. No clone or
-vault creation is automatic. Detailed fallback instructions load only on MCP
-unavailability. Each affected skill bundles its own copy so selective installs
-remain portable; the [canonical protocol](skills/vault-write/references/mcpvault.md)
-is maintained in one place. After editing it, run
-`python3 scripts/sync-vault-access.py`; use `--check` to detect stale copies.
-`vault-index` verifies index/log writes once and returns the result to the page
-writer, which verifies only its pages.
-
-## Install
-
-```bash
-# Inspect the eleven discoverable skills
-npx skills add /Users/quetan/Development/nexus --list
-
-# Install globally for Claude Code
-npx skills add /Users/quetan/Development/nexus -g -a claude-code -y
-
-# Install globally for Cursor
-npx skills add /Users/quetan/Development/nexus -g -a cursor -y
-
-# Install globally for Codex
-npx skills add /Users/quetan/Development/nexus -g -a codex -y
-
-# Install the Phase 2a agent profiles for your client, then verify them
-python3 ~/.agents/skills/nexus/scripts/sync-agents.py --client codex
-python3 ~/.agents/skills/nexus/scripts/sync-agents.py --check --client codex
-```
-
-Repeat the two commands with `--client cursor` or `--client claude` for every
-other client you use. The research tracks run on the model declared in a client
-agent profile, so the profiles are a required install step, not a nicety: a client
-that finds no profile silently runs that track on the parent model instead.
-Profiles ship inside the skill (`skills/nexus/agents/<client>/`), which makes the
-commands above the whole install for Codex, Cursor, and Claude Code. `--check`
-fails on a missing profile, a profile without `model`, or a stale copy; without
-`--client` it only inspects clients already present, so a fresh device needs the
-explicit flag.
-
-## Usage
-
-```text
-/nexus "What does the project record say about favorite-dirs?"
-"Save these approved session results"     # vault-write
-"Ask the wiki about the API"              # vault-query
-"Check wiki health"                       # vault-lint
-```
+Nexus contains eleven portable agent skills for research before implementation and
+approved capture of durable knowledge in an Obsidian wiki.
 
 ## Requirements
 
-- A `mempalace` MCP server for MemPalace research.
-- An `mcpvault` MCP server for wiki operations, or an existing local vault
-  explicitly approved for the task when MCP is unavailable.
-- An Obsidian vault whose semantic content root is `wiki/`, for example
-  `~/Development/obsidian-vault/wiki/`.
+Use Codex, Cursor or Claude Code with Node.js and npm for `npx skills`.
+Python 3.9 or newer runs the bundled standard-library scripts. Configure
+MemPalace and mcpvault MCP connections separately in your client. A local wiki
+may be used after an MCP failure with task-specific consent.
 
-See the [design specification](docs/superpowers/specs/2026-08-19-nexus-atomic-skills-design.md)
-and [agent contract](AGENTS.md) for the full architecture.
+## Install
+
+Choose a scope and client. These commands install from GitHub.
+
+```sh
+npx skills add Quetan/nexus --skill '*' -a codex -g -y
+npx skills add Quetan/nexus --skill '*' -a cursor -g -y
+npx skills add Quetan/nexus --skill '*' -a claude-code -g -y
+```
+
+For a project install, run from the project root and omit `-g`. Use `--copy`
+when symlinks are unavailable. Multiple clients can be selected with
+`-a codex cursor claude-code`.
+
+Locate the installed Nexus skill directory and assign it to `SKILL_DIR`.
+The profile script lives inside it. Codex and Cursor commonly share
+`~/.agents/skills/nexus`, while Claude Code uses `~/.claude/skills/nexus`.
+Project copies commonly live in `.agents/skills/nexus` or
+`.claude/skills/nexus`. Use the actual installed location.
+
+```sh
+SKILL_DIR="$HOME/.agents/skills/nexus"
+python3 "$SKILL_DIR/scripts/sync-agents.py" setup --client codex --scope global --dry-run
+python3 "$SKILL_DIR/scripts/sync-agents.py" setup --client codex --scope global
+python3 "$SKILL_DIR/scripts/sync-agents.py" check --client codex --scope global
+```
+
+Repeat with `--client cursor` or `--client claude`. For project scope use
+`--scope project --project-root <project-directory>`. On Windows use
+`py -3` and the installed script's absolute path. Codex profiles use
+`$CODEX_HOME/agents` or `.codex/agents`. Cursor uses `~/.cursor/agents`
+or `.cursor/agents`. Claude uses `~/.claude/agents` or `.claude/agents`.
+
+Configure MCP in the selected scope using your server's connection details.
+Codex uses `$CODEX_HOME/config.toml` or `.codex/config.toml`, Cursor uses
+`~/.cursor/mcp.json` or `.cursor/mcp.json`, and Claude Code uses
+`~/.claude.json` or project `.mcp.json`. The profile script does not
+modify MCP configuration. Nexus does not register hooks or plugins.
+
+Set `NEXUS_WIKI_ROOT` to an absolute wiki content directory if needed.
+The task's explicit root takes precedence, followed by this variable and
+`~/Development/obsidian-vault/wiki/`. A configured path still requires consent
+before local note access.
+
+## Update and remove
+
+Update skills using `npx skills update -g --source Quetan/nexus` for global
+scope or replace `-g` with `-p` for project scope. Then run setup and check
+again for each installed client. Preview changes with `--dry-run`.
+
+Before removing skills, remove their managed profiles:
+
+```sh
+python3 "$SKILL_DIR/scripts/sync-agents.py" uninstall --client codex --scope global
+npx skills remove Quetan/nexus -g -a codex
+```
+
+Use the matching scope and client for each installation. Modified profiles
+are preserved for manual review. Remove any MCP configuration you created
+separately if no other workflow needs it. Vault pages and history remain intact.
+
+## Skills
+
+| Skill | Purpose | Vault writes |
+|---|---|---|
+| nexus | Coordinate research and approved implementation | Delegates capture |
+| onboarding-harness | Diagnose MCP binding | None |
+| research-mempalace | Read institutional memory | None |
+| research-wiki | Obtain structured wiki findings via vault-query | None |
+| research-synthesize | Merge evidence and preserve conflicts | None |
+| research-brief | Prepare internal implementation context | None |
+| research-plan | Emit the localized final plan | None |
+| vault-query | Answer from wiki evidence | None |
+| vault-write | Draft typed pages and verify approved changes | After save |
+| vault-index | Maintain navigation and log for approved changes | Approved targets |
+| vault-lint | Check structure and semantic health | None |
+
+## Workflow
+
+Light requests use one research track. Medium and full requests use both tracks,
+then code exploration and a localized plan. The parent delegates approved edits
+and checkpoints to workers. Checkpoints remain per completed phase. A blocked
+step waits for resolution. Models follow the installed profiles, and confirmed
+deviations are reported.
+
+Only `save` approves the displayed wiki changes. `edit` requests a new draft
+and `skip` cancels it. Existing pages are checked for overlap and provenance.
+Concepts link to a parent Topic. Known aliases and meaningful update dates
+support discovery. FAQ sections are included when evidence answers a distinct
+question. Structural lint uses the bundled Python checker with approved local
+content or authorized JSON input. Incomplete coverage is reported.
+
+External evidence requires explicit permission. Wikilinks omit the `wiki/`
+prefix. Repo-bound MCP paths include it. Local access requires consent even
+when a root is configured. The fallback never automatically creates a vault.
+
+## Verification
+
+```sh
+python3 -B -m unittest discover -s tests
+python3 -B evals/run.py
+```
+
+See [evals](evals/README.md) for isolated routing and token measurements.
+Offline tests were run on macOS. Live model runs require separate authentication.
+Linux and Windows client installation and live MCP integration remain unverified.
+See [AGENTS.md](AGENTS.md) for the authoring contract.

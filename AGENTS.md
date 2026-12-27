@@ -6,8 +6,7 @@
 implementation and curating durable knowledge into an Obsidian wiki. `nexus`
 is the read-only orchestrator; it has ten peer skills.
 
-The authoritative design is
-[2026-08-19-nexus-atomic-skills-design.md](docs/superpowers/specs/2026-08-19-nexus-atomic-skills-design.md).
+See [README](README.md) for installation and the current workflow.
 
 ## Architecture
 
@@ -16,11 +15,11 @@ The authoritative design is
 | Skill count     | 11 total: `nexus` plus 10 peer skills                                                           |
 | Coupling        | Light; dependencies are named in `Requires:`                                                    |
 | Research        | MemPalace and wiki research precede code exploration                                            |
-| Session start   | No MCP availability pings; default `mcp-mode=repo-bound`; manifest in Phase 1                   |
+| Session start   | No MCP availability pings; default `mcp-mode=repo-bound`; manifest only when scope is ambiguous                   |
 | Subagents       | Phase 2a: `nexus-mempalace`/`nexus-wiki` on runtime-specific research models, profiles shipped in-skill and preflight-verified; Phase 3: runtime explorer; light inline |
 | Implementation  | Orchestrator delegates all edits to implementers and verifies results without editing |
 | Capture         | `vault-write` is the only wiki capture path                                                     |
-| Approval        | Draft first; write only after `save`, `edit`, or `skip`                                         |
+| Approval        | Only `save` writes the displayed draft; `edit` revises and `skip` cancels                                         |
 | Output language | User-facing content uses the requester's locale; internal instructions and handoffs use English |
 | Wiki semantics  | Wikilinks use `[[projects/...]]`; MCP wiki paths use `wiki/...` in repo-bound mode              |
 
@@ -43,8 +42,8 @@ skills/
 
 Phase 2a agent profiles live in `skills/nexus/agents/<client>/` (Codex, Cursor,
 Claude Code) so a skill install ships them; `skills/nexus/scripts/sync-agents.py`
-copies them into the user-level agent directory and `--check` fails if a profile
-is missing, lacks `model`, or is stale. Agent names differ from skill names on
+supports scoped `setup`, `check`, and `uninstall`. Checks are read-only.
+Setup and removal preserve unowned or modified profiles. Agent names differ from skill names on
 purpose (avoid skill/Task collision).
 
 ## Skill Authoring Contract
@@ -108,9 +107,10 @@ Details: [vault conventions](skills/vault-write/references/vault-conventions.md)
 | Wiki semantic root   | `wiki/`                                |
 | Wikilink             | `[[projects/<p>/Entities/<name>]]`     |
 | MCP path, repo-bound | `wiki/projects/<p>/Entities/<name>.md` |
-| macOS fallback       | `~/Development/obsidian-vault/wiki/`   |
+| Default fallback (consent required)       | `~/Development/obsidian-vault/wiki/`   |
 
-Never use a bare `projects/...` MCP path in repo-bound mode. Existing legacy
+Use the task root, then `NEXUS_WIKI_ROOT`, then the default fallback. A configured
+root does not grant consent. Never use a bare `projects/...` MCP path in repo-bound mode. Existing legacy
 Wiki Purity artifacts are lint-only findings and must not be mass-migrated.
 
 ## Validation
@@ -120,7 +120,7 @@ Before committing, run:
 ```bash
 git diff --check
 python3 scripts/sync-vault-access.py --check
-python3 skills/nexus/scripts/sync-agents.py --check
-skills-ref validate skills/*/SKILL.md
-npx skills add /Users/quetan/Development/nexus --list
+python3 -B -m unittest discover -s tests
+python3 -B evals/run.py
+npx skills add . --list
 ```
