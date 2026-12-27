@@ -16,7 +16,7 @@ def main():
     args = parser.parse_args()
     root = Path(__file__).resolve().parent.parent
     source = root / 'skills/vault-write/references/mcpvault.md'
-    text = source.read_text()
+    text = source.read_text(encoding="utf-8")
     if text.count(START) != 1 or text.count(END) != 1:
         parser.error('Canonical protocol must contain exactly one start/end marker pair')
     section = text.split(START, 1)[1]
@@ -29,12 +29,12 @@ def main():
     stale = []
     for skill in SKILLS:
         target = root / 'skills' / skill / 'references/vault-access.md'
-        if target.is_file() and target.read_text() == bundle:
+        if target.is_file() and target.read_text(encoding="utf-8") == bundle:
             continue
         stale.append(str(target.relative_to(root)))
         if not args.check:
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(bundle)
+            target.write_text(bundle, encoding="utf-8")
     if args.check and stale:
         print('Missing/stale vault access bundles:\n' + '\n'.join(stale))
         return 1

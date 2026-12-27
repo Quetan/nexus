@@ -28,10 +28,8 @@ Returns wikilink-cited findings for the research task.
 - **Task scope**: `entities[]` — process the full list in **one** invocation
   (never one Task/dispatch per entity)
 - **External-source gate**: `allow_external` false unless requester authorizes
-- **Invocation**: medium/full → one `nexus-wiki` agent with its runtime's
-  configured research model; use a generic agent only under the nexus fallback
-  rules;
-  light → parent runs this skill inline
+- **Invocation**: Nexus selects the worker or runs this skill inline according
+  to its tier and fallback rules.
 - **mcp-mode**: default `repo-bound` (`wiki/` MCP prefix)
 - **vault_access**: optional shared backend/root/consent context from the parent;
   forward unchanged to vault-query, then return access changes to the parent
@@ -41,28 +39,13 @@ Returns wikilink-cited findings for the research task.
 1. Call `vault-query` **once** (batch) for the full question list, forwarding
    `vault_access`. Let it discover and read the relevant notes. An
    approval-pending parent handoff may resume the same batch.
-2. Pass the batch result through without rewriting claims. Use the evidenced claim date or an empty string when unknown.
+2. Pass the batch result through without rewriting claims. The
+   [vault-query contract](../vault-query/SKILL.md#output) owns the JSON shape.
 
-## Output — structured contract (JSON)
+## Output
 
-```json
-{
-  "status": "success",
-  "findings": [
-    {"fact": "<plan-relevant fact>", "source": "wiki:<vault-relative-path>", "date": ""}
-  ],
-  "gaps": ["<topic>", "<topic2>"]
-}
-```
-
-- `status`: success = completed MCP or local coverage; partial = constrained
-  coverage; failed = wholly unavailable/skipped access, with reason in `gaps`.
-  Empty results are `success` with topic gaps. Record local use and known
-  freshness limitations in `gaps`. Return approval needs/access changes there
-  for the parent to retain; keep the JSON shape unchanged.
-- Hard cap: **10 findings**. Only facts that affect the implementation plan
-  (schema, endpoints, configs, decisions).
-- No prose, no narration. A "not found" entry only if it blocks a plan step.
+Return only the vault-query batch JSON. Preserve access changes and approval
+needs in `gaps` for the parent. Prioritize findings affecting the plan.
 
 ## Constraints
 

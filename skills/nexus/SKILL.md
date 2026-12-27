@@ -88,15 +88,19 @@ Load when needed:
 | --- | --- | --- |
 | light / one track | Parent skill inline — **no Task** | — |
 | medium·full / 2a | 2× named research agent, parallel | `nexus-mempalace` + `nexus-wiki`; runtime-specific model profiles; never `explore` |
-| medium·full / 3 | 1× runtime code-exploration agent | Use the client's built-in read-only explorer |
+| medium·full / 3 | 1× read-only explorer | Codex `explorer`, Cursor `explore`, Claude `Explore` |
 | 2b / 4 / 5 | Parent + skill — no Task | — |
+
+If the Phase 3 explorer is unavailable or fails, record missing code coverage
+and block edits that depend on unverified paths; never present an unchecked
+path as verified. Keep completed research and resume only missing work.
 
 Medium/full: dispatch A+B in one message. No code in Phase 2a. If capacity is limited, run tracks sequentially.
 **Preflight required:** run the [subagent prompts](references/subagent-prompts.md)
-preflight first. Both named profiles must be installed with a `model`. Keep model details in
-internal context and report only confirmed substitutions to the requester. A missing profile silently runs that track on the parent
-model. Pass `vault_access` to the wiki track; resolve local consent in the parent,
-resume only that track, and reuse access decisions for capture/lint/index.
+preflight first. Check both research profiles in the active scope. Keep configured
+and confirmed models separate in internal context. Report only confirmed
+substitutions. Pass `vault_access` to the wiki track; the parent asks once about
+local access, resumes only that track and reuses the decision for capture/lint/index.
 
 All research and Phase 3 handoffs use:
 
@@ -104,9 +108,10 @@ All research and Phase 3 handoffs use:
 {"status":"success","findings":[],"gaps":[]}
 ```
 
-Choose status from `success`, `partial`, `failed`. Completed MCP/local coverage is `success`; limited coverage is `partial`;
-unavailable/skipped access after fallback is `failed`. Record local use and known
-limitations in `gaps`; empty results remain `success` with topic gaps. Promote a
+Validate the object, status, source references, dates, limits and gaps. Ask the
+same agent once to correct malformed output without repeating successful reads.
+Preserve valid partial coverage and record gaps if correction fails. Completed
+empty results are `success` with topic gaps; unavailable coverage is `failed`. Promote a
 gap to a blocker only if it prevents a specific plan step; research-synthesize
 retains the blocked step and requester question in its handoff.
 
@@ -131,7 +136,9 @@ which retain technical paths and commands. Build subtasks with file ownership,
 specific edits, dependencies and verification. Dispatch independent subtasks in
 parallel to `nexus-implementer`; sequence dependent or overlapping edits. Use one
 implementer for indivisible work. Review each result and run integrated checks.
-Do not dispatch blocked steps or their dependents until the requester resolves the blocker. Independent approved steps may proceed. Provide each worker the approved scope and relevant internal context. Record
+Do not dispatch blocked steps or their dependents until the requester resolves
+the blocker. Independent approved steps may proceed. Provide each worker the
+approved scope and relevant internal context. Record
 changed files and checks from observed results. If dispatch is unavailable,
 report the blocked subtask and wait for an available implementer. The parent
 must never edit files or run mutating commands. Delegate authorized writes,

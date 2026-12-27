@@ -16,7 +16,7 @@ See [README](README.md) for installation and the current workflow.
 | Coupling        | Light; dependencies are named in `Requires:`                                                    |
 | Research        | MemPalace and wiki research precede code exploration                                            |
 | Session start   | No MCP availability pings; default `mcp-mode=repo-bound`; manifest only when scope is ambiguous                   |
-| Subagents       | Phase 2a: `nexus-mempalace`/`nexus-wiki` on runtime-specific research models, profiles shipped in-skill and preflight-verified; Phase 3: runtime explorer; light inline |
+| Subagents       | Phase 2a: `nexus-mempalace`/`nexus-wiki` on runtime-specific research models, profiles shipped in-skill and preflight-verified; Phase 3: client read-only explorer (Codex `explorer`, Cursor `explore`, Claude `Explore`); light inline |
 | Implementation  | Orchestrator delegates all edits to implementers and verifies results without editing |
 | Capture         | `vault-write` is the only wiki capture path                                                     |
 | Approval        | Only `save` writes the displayed draft; `edit` revises and `skip` cancels                                         |
@@ -43,7 +43,8 @@ skills/
 Phase 2a agent profiles live in `skills/nexus/agents/<client>/` (Codex, Cursor,
 Claude Code) so a skill install ships them; `skills/nexus/scripts/sync-agents.py`
 supports scoped `setup`, `check`, and `uninstall`. Checks are read-only.
-Setup and removal preserve unowned or modified profiles. Agent names differ from skill names on
+Setup and removal preserve unowned or modified profiles; exact legacy profiles
+from `9ffcfb8` require explicit `--migrate-legacy`. Agent names differ from skill names on
 purpose (avoid skill/Task collision).
 
 ## Skill Authoring Contract

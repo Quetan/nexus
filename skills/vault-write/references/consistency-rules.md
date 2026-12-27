@@ -19,7 +19,7 @@ This is intentional — Entity/Concept/Topic don't use date in filename at all.
 | Entity | `<entity-name>.md` | `FavoriteDir.md` |
 | Concept | `<concept-name>.md` | `ServiceMesh.md` |
 | Decision | `<slug-DD-MM-YYYY>.md` | `db-schema-v2-12-07-2026.md` |
-| Topic | `<kebab-case-name>.md` | `ml-configuration.md` |
+| Topic | `library/<Topic>/00_Index.md` for new library Topics | `library/Payments/00_Index.md` |
 | Task | `<slug-DD-MM-YYYY>.md` | `server-audit-04-07-2026.md` |
 | Index | `00_Index.md` | `00_Index.md` |
 | Log | `log.md` | `log.md` |
@@ -31,10 +31,13 @@ This is intentional — Entity/Concept/Topic don't use date in filename at all.
 ---
 title: "<name>"
 date: "YYYY-MM-DD"
+updated: "YYYY-MM-DD"
+aliases: []             # known alternate names only
 project: <project-slug>
 type: entity
 entity_type: service | person | tool | team | library
 status: active
+lifecycle: living
 tags: [entity, project/<slug>]
 related: []
 ---
@@ -45,9 +48,11 @@ related: []
 ---
 title: "<name>"
 date: "YYYY-MM-DD"
+updated: "YYYY-MM-DD"
+aliases: []
 project: <project-slug>
 type: concept
-parent: "[[topic/path]]"
+parent: "[[library/Payments/00_Index]]"
 status: active
 lifecycle: frozen   # default for dated concepts
 tags: [concept, project/<slug>]
@@ -60,6 +65,8 @@ related: []
 ---
 title: "<decision title>"
 date: "YYYY-MM-DD"
+updated: "YYYY-MM-DD"
+aliases: []
 project: <project-slug>
 type: decision
 status: active
@@ -73,6 +80,8 @@ related: []
 ```yaml
 ---
 title: "<topic name>"
+updated: "YYYY-MM-DD"
+aliases: []
 project: <project-slug>
 type: topic
 status: active
@@ -88,9 +97,12 @@ Note: Topic frontmatter has **no `date` field** (convention 0.1).
 ---
 title: "<task title>"
 date: "YYYY-MM-DD"
+updated: "YYYY-MM-DD"
+aliases: []
 project: <project-slug>
 type: task
 status: active
+lifecycle: living
 tags: [task, project/<slug>]
 related: []
 ---
@@ -106,6 +118,8 @@ There is no `type: source` template. Curate external material into typed pages.
 - `project`: lowercase-dashes slug, required
 - `type`: entity/concept/decision/task/index/topic
 - `lifecycle`: frozen|living — defaults per convention 0.2
+- A Concept needs a resolvable parent Topic. Ask when ambiguous.
+  Preserve existing standalone Topic files and links.
 
 ## Path Mapping
 

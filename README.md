@@ -38,7 +38,9 @@ python3 "$SKILL_DIR/scripts/sync-agents.py" check --client codex --scope global
 ```
 
 Repeat with `--client cursor` or `--client claude`. For project scope use
-`--scope project --project-root <project-directory>`. On Windows use
+`--scope project --project-root <project-directory>`. During research, Nexus
+runs only the read-only `check --research-only` preflight and never installs or
+repairs profiles. On Windows use
 `py -3` and the installed script's absolute path. Codex profiles use
 `$CODEX_HOME/agents` or `.codex/agents`. Cursor uses `~/.cursor/agents`
 or `.cursor/agents`. Claude uses `~/.claude/agents` or `.claude/agents`.
@@ -59,6 +61,18 @@ before local note access.
 Update skills using `npx skills update -g --source Quetan/nexus` for global
 scope or replace `-g` with `-p` for project scope. Then run setup and check
 again for each installed client. Preview changes with `--dry-run`.
+
+Profiles installed from the earlier `9ffcfb8` release are not overwritten
+automatically. If they still match the shipped legacy files byte-for-byte,
+preview and apply the explicit migration:
+
+```sh
+python3 "$SKILL_DIR/scripts/sync-agents.py" setup --client codex --scope global --migrate-legacy --dry-run
+python3 "$SKILL_DIR/scripts/sync-agents.py" setup --client codex --scope global --migrate-legacy
+```
+
+Modified or unowned profiles remain preserved; reconcile those manually before
+checking again.
 
 Before removing skills, remove their managed profiles:
 
@@ -87,6 +101,18 @@ separately if no other workflow needs it. Vault pages and history remain intact.
 | vault-index | Maintain navigation and log for approved changes | Approved targets |
 | vault-lint | Check structure and semantic health | None |
 
+## Permissions
+
+| Permission | Allows | Does not allow |
+|---|---|---|
+| Local vault consent | Note reads under the approved root for this task | External reading, code changes, wiki capture |
+| External-source approval | Reading authorized external sources | Code changes or wiki capture |
+| Implementation approval | Approved edits to the repository | Wiki capture or local vault access |
+| Explicit `save` of the displayed draft | The listed page, index and log changes | Other targets or future edits |
+
+Checkpoints are delegated to a worker and recorded only for completed phases.
+Query and lint never write.
+
 ## Workflow
 
 Light requests use one research track. Medium and full requests use both tracks,
@@ -114,8 +140,10 @@ python3 -B evals/run.py
 ```
 
 See [evals](evals/README.md) for isolated routing and token measurements.
-Offline tests and GitHub installation smoke tests passed on macOS.
-Run `python3 evals/install_smoke.py` for the networked installation test.
+Offline contract tests, fixture checks and local skills-CLI installation smoke
+tests passed on macOS.
+Pass `--source Quetan/nexus` to `python3 evals/install_smoke.py` for the
+networked GitHub installation test.
 Live model runs require separate authentication.
 Linux and Windows client installation and live MCP integration remain unverified.
 See [AGENTS.md](AGENTS.md) for the authoring contract.

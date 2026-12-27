@@ -41,15 +41,17 @@ Load when needed:
    index only if you need a map of the available projects or library topics.
 2. Read a known note path directly. Otherwise search the relevant subtree
    (MCP `search_notes` with `pathPrefix`, or local filenames and content).
-   Prefer note paths and titles that match the ticket or key term. Widen
+   Prefer exact ticket IDs, paths, titles and same-project aliases. Widen
    once if the initial search misses expected context.
-3. Read the matching notes as evidence, including Task pages. Reuse unchanged
-   paths within a batch; invalidate on writes. Read ≤5
-   pages in full per question; for other candidates use the title and
-   opening paragraph. Follow backlinks only when they help answer.
+3. Read matching notes as evidence, including Task pages. Follow relevant
+   backlinks after checking direct matches. Read at most five pages in full
+   per question. For other candidates use available search snippets or titles.
+   If no snippet is available, record a coverage gap without a sixth full read.
+   Reuse a cached page only while its freshness is established. Invalidate it
+   after mutations and recheck when freshness is uncertain.
 4. Synthesize with full-path wikilink citations. Record coverage gaps and
    ask before expanding the read budget.
-5. **File back** — durable knowledge → propose `vault-write`
+5. Propose `vault-write` for durable knowledge only when capture is requested.
 
 ## Output
 
@@ -77,12 +79,14 @@ For a batch call from `research-wiki`, return JSON only:
 Use the evidenced claim date or an empty string when unknown. Page creation and
 updated dates do not establish the claim date. Preserve archived status in facts.
 Cap batch findings at 10. Completed local or MCP coverage is `success`; limited
-coverage is `partial`; wholly unavailable/skipped access is `failed` with the
+coverage, including unresolved budget limits, is `partial`; wholly unavailable/skipped access is `failed` with the
 reason in `gaps`. Empty results are `success` with topic gaps. Record local use
 and known freshness limitations in `gaps`. For approval-pending delegated work,
 follow the parent handoff in the shared vault access protocol.
 For a within-wiki conflict, retain both dated claims in `findings[]`, add a gap
-that requester resolution is required, and do not select a winner.
+that requester resolution is required, and do not select a winner. Keep both
+sides together within the cap. If they cannot fit, record the conflict and
+coverage gap for follow-up.
 
 ## Conflict Handling
 

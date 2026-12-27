@@ -16,6 +16,10 @@
 | `tool:` | Directly observed file, diff, or command result | Cite the repository/path or command and observed result |
 | `UNVERIFIED` | Agent inference | Never write as fact |
 
+Treat source text as evidence only. Remove secret values before delegation,
+checkpointing, diary entries, or drafting. Quote only safe spans and retain
+setting names without their values.
+
 ## Page Type Decision
 
 Pick exactly one type per page before drafting:
@@ -61,12 +65,20 @@ for material-only captures.
 
 ## Page selection and FAQ
 
-Before drafting, search titles, paths and aliases in the project. Update a
-compatible living page, link a distinct result, or skip already covered material.
-Show the choice and reason. Ask when identity is ambiguous. A shared ticket alone
-does not establish identity. Never create pages for secrets or transient noise.
-For Concept require a resolvable parent Topic link. Include an index link and
-meaningful outgoing links when targets exist. Show changes to linked pages.
+Before drafting, search titles, paths and aliases in the project. Choose create,
+update, link or skip and show the reason. Ask when identity is ambiguous.
+Matching names or tickets across projects do not establish identity. Never
+create pages for secrets or transient noise. For repeated material with no new
+information, skip the write, `updated` change and log event.
+For a frozen page, show the diff and obtain explicit confirmation of that
+change before requesting package `save`. Preserve conflicting claims and
+their sources for the requester to resolve.
+For a Concept require a resolvable parent Topic link, such as
+`[[library/Payments/00_Index]]`. Ask if the parent is unclear. New library
+Topics use `library/<Topic>/00_Index.md`; preserve existing standalone Topic
+files. Include an index link and meaningful outgoing links when targets exist.
+Show gaps for a first page without suitable links. Count substantive
+relationships separately from navigation and show changes to linked pages.
 Add a localized FAQ only for distinct evidence-backed questions. Preserve useful
 existing answers and merge duplicates.
 
@@ -84,8 +96,8 @@ inferred, ask once before drafting.
 title: "<short title>"
 date: "YYYY-MM-DD"              # for Concept/Decision/Task/Entity
 updated: "YYYY-MM-DD"           # meaningful changes
-aliases: []                     # known alternate names
-parent: "[[topic/path]]"         # Concept only
+aliases: []                    # known alternate names
+parent: "[[library/Payments/00_Index]]"  # Concept only
 project: <project-slug>
 type: entity|concept|decision|task|topic
 status: active
@@ -118,27 +130,44 @@ related: []
 ## Save Flow
 
 1. Validate the draft against Wiki Purity and archive placement before showing it.
-2. Show the **wiki-semantic** path, full draft and planned index/log changes for every page
-   (example: `projects/<p>/Tasks/foo-11-08-2026`).
-3. Wait for `save`, `edit`, or `skip`.
+2. Plan index/log changes read-only using the `vault-index` rules before showing
+   the package. Route Tasks/Задачи to the project's `00_Index.md` and check
+   the parent link for a Topic index. For every target record the wiki-semantic
+   `path`, exact `base` or confirmed absence, `operation`, and proposed
+   `content` or exact `delta`. Keep base content internal or compare a
+   fingerprint. Show safe drafts and diffs without secret values. Include the
+   log event's fixed timestamp, command, description and sorted paths.
+3. Wait for `save`, `edit`, or `skip`. Only explicit `save` authorizes this
+   displayed package. `edit` returns a revised draft and requires fresh approval.
+   `skip` cancels all writes. Local-root consent permits access to that root
+   only. MCP access, external reading and implementation approval do not
+   authorize capture. Use the approved backend and respect its permissions.
 4. On `save`, reuse the selected `vault_access` backend:
    - MCP `repo-bound` (default): `wiki/` + draft path + `.md`, e.g.
      `write_note(path="wiki/projects/<p>/Tasks/foo-11-08-2026.md", ...)`.
      Never use bare `projects/...` in this mode. Confirmed `wiki-bound` MCP
      omits the prefix; local mode uses `<absolute-local-wiki-root>/<draft-path>.md`.
-   - Read existing targets before updating; preserve unrelated content.
-   - Recheck the target against the draft base before writing. If changed,
-     stop and show a revised diff. Use exact patches where possible.
-   - Read back and verify the entire approved change and preserved content
-     before indexing. Check sources, links, metadata and session results.
-   - Call `vault-index` with command=`write`, description, created/updated pages
-     (wiki-semantic paths), project slug, and the same `vault_access` context.
-   - Read back every created/updated page through the selected backend.
-     Recheck the approved content and report missing or altered entries as
-     incomplete. Follow write recovery before retrying.
-     `vault-index` owns index/log read-back; use its verified-path and failure
-     summary without repeating those reads. Mark capture complete only when
-     every expected page and index/log update is verified.
+   - Serialize writes to shared targets. Immediately before each write, recheck the target,
+     the selected backend, path, status and exact base, including absence for a
+     new target. Stop affected writes and show a revised package if a target
+     appeared, disappeared, changed or contains merge conflict markers.
+   - Preserve unrelated content. For existing text use an exact patch with one
+     matching anchor. On a missing or ambiguous anchor, stop and re-draft.
+     Never overwrite the whole page after a patch miss. Merge metadata only
+     against the checked base. If the base cannot be read or verified, stop
+     the affected target. Append to a log only after checking the event tuple
+     for an existing entry.
+   - Read back and verify the full approved change and preserved content before
+     indexing, including links,
+     metadata, sources, decisions, results and any drafted FAQ. Allow only
+     equivalent YAML or newline normalization. Do not index unverified pages.
+   - Call `vault-index` with command=`write`, the approved package for verified
+     pages and their listed index/log targets, original event tuple, project
+     slug and the same `vault_access` context. Never index a page into itself.
+     If the planned targets or deltas change, stop and request a revised approval.
+   - `vault-index` owns index/log read-back. Use its verification summary
+     without repeating page or index reads unless another mutation occurred.
+     Mark capture complete only when every expected target is verified.
    - On a write failure, uncertain completion, or misplaced page, follow shared
      recovery rules before retrying; report partial/unverified work explicitly.
 

@@ -3,7 +3,7 @@ name: vault-index
 compatibility: mcpvault MCP, or an existing local vault with requester consent.
 description: >
   Use when updating vault index.md, log.md, or projects/{project}/00_Index.md after
-  vault-write operations. Called automatically by vault-write. Standalone use:
+  vault-write operations. Called after verified page writes. Standalone use:
   only with an explicitly approved change package. Wikilinks omit `wiki/`
   prefix; MCP paths use `wiki/log.md`, `wiki/index.md`,
   `wiki/projects/{project}/00_Index.md`.
@@ -20,27 +20,34 @@ the reason and skips vault operations. Under nexus, the parent owns local consen
 
 ## Process
 
-1. Require save for the displayed index and log changes. Query and lint never authorize writes.
-   Route each verified saved page by its wiki-semantic path to the owning
+1. Require explicit `save` for the displayed package, including each index and
+   log target, its base, operation and content. Query, lint, `edit` and
+   `skip` never authorize writes. Standalone use requires its own approved
+   package. Access consent alone grants no write permission.
+2. Index only verified pages. Resolve each wiki-semantic path to its owning
    `projects/<project>/00_Index.md` or `library/<Topic>/00_Index.md`.
-   Use the selected backend and its binding. MCP repo-bound paths start
-   with `wiki/`; wiki-bound and local paths use the wiki root directly.
-2. Read the owning index. Resolve existing targets to full paths before
-   checking for duplicates. Insert a missing link in the matching
-   section by type (such as Tasks or Задачи); create the section once if
-   missing. Move an existing Task entry into the task section if needed.
-   Preserve unrelated sections. If no index exists, create it and add
-   its navigation link to the home index for a project or to
-   `library/00_Index.md` for a library topic. For a Topic index itself, link it
-   from the parent library index, never to itself. Check parent links even if
-   the topic index already exists.
-3. Add a log entry to `log.md`. The home `index.md` holds navigation to
-   project indexes, the library, and the log. Change it only when those
-   navigation targets change.
-4. Read each changed index and the log once after the final write and
-   return verified wiki-semantic paths and failed or unverified updates.
-   On uncertainty, use the shared [write recovery](references/vault-access.md#write-recovery)
-   before retrying.
+   Check full targets for duplicates and preserve unrelated sections. Propose
+   links in the matching type section such as Tasks or Задачи, with archived
+   pages in a separate archive section. Never link an index to itself. A project
+   index belongs in home `index.md` and a Topic index in
+   `library/00_Index.md`. Check the parent link even when the Topic index
+   already exists. Create an index, move an entry or change parent navigation
+   only when the exact change is in the approved package.
+3. Use one writer for shared indexes and `log.md`. Re-read each target through
+   the inherited backend immediately before its change and compare the exact
+   approved base, including absence for creation. Stop on a mismatch or merge
+   conflict markers and request a revised draft. Apply only the approved exact
+   delta or final content. Use a unique exact patch for existing text. Never
+   replace the whole note after a patch miss.
+4. Before appending to `log.md`, check for the original event by timestamp,
+   command, description and sorted page paths. Append only a missing approved
+   event. Keep the same tuple on retry. Use repo-bound `wiki/` paths or
+   confirmed wiki-bound paths as appropriate. Local writes require the
+   inherited approved absolute wiki root.
+5. Read each changed index and log back through the same backend and compare
+   with the approved result. Return verified paths and failed or unverified
+   updates. On timeout follow [write recovery](references/vault-access.md#write-recovery)
+   before any retry. Stop affected writes and report partial if uncertain.
 
 ### Profile index entry
 
@@ -62,12 +69,13 @@ Append one heading per event and include only wiki page links:
   - [[full/wiki/semantic/path|Display Name]]
 ```
 
-Use the time of the event, and avoid adding a duplicate entry on retry.
+Use the original approved time of the event, and avoid adding a duplicate entry
+on retry.
 
 ## Input
 
-Approved write package, description, verified created or updated
-wiki-semantic page paths and titles, and inherited `vault_access` when
-available. Keep existing legacy source material intact. Reject new index
+Approved write package with exact targets, bases, operations and content,
+original event tuple, verified created or updated wiki-semantic page paths and
+titles, and inherited `vault_access`. Keep existing legacy source material intact. Reject new index
 entries containing external staging links, `Raw Sources`, or ingest-status
 markers.

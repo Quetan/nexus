@@ -5,6 +5,21 @@ paths: `wiki/...`. Approved local file I/O: under `vault_access.local_root`.
 Reuse task consent and the selected backend. On MCP unavailability, use the
 bundled fallback linked from this skill's `SKILL.md`.
 
+## Structural coverage
+
+Run the bundled `scripts/lint.py --root <approved-wiki-root>` once for local
+access. For MCP, pass already authorized `{relative_path: content}` JSON on
+stdin only when a safe direct transfer is available. Do not fetch the whole
+vault through the model to run it. Otherwise use the checks below and report
+the limits of the available listing.
+
+The checker reports issues, backlinks, and coverage including bytes read.
+It supports simple scalar and list frontmatter. Unsupported YAML, skipped
+paths, empty input, and unverified stdin enumeration leave coverage partial.
+Treat missing links and backlinks in partial input as tentative. Do not mark
+unverified checks PASS. Review semantic contradictions and coverage gaps
+separately. Record model input usage separately when available.
+
 ## Checks
 
 ### Orphans

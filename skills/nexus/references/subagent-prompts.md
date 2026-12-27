@@ -14,36 +14,31 @@ report the blocker. Never grant implementation permissions to research profiles.
 
 ## Dispatch rules
 
-| Track         | Named role and model profile | Generic fallback | Forbidden |
-| ------------- | ---------------------------- | ---------------- | --------- |
-| A — MemPalace | `nexus-mempalace`             | `generalPurpose` | `explore` |
-| B — Wiki      | `nexus-wiki`                  | `generalPurpose` | `explore` |
+- Launch one named agent per track in parallel. Batch entities in each task.
+  Send scope only, without copying the skill body. If capacity is limited,
+  run tracks sequentially.
+- If a wait times out, check the existing agent's state before launching
+  anything. Reuse a running or completed agent. Launch a fallback only after
+  confirmed unavailability or failure, preserving the other track's results.
+- For a missing role, use the runtime's generic agent only if a separate model
+  can be selected. Codex uses `default`, Cursor `generalPurpose`, Claude
+  `general-purpose`. Otherwise run only the missing track inline on the parent
+  model. Use the compact fallback prompt for a generic agent.
+- Record configured and confirmed models separately. A missing profile does
+  not confirm a substitution. Keep usable results and report only confirmed
+  substitutions in the final plan.
+- Validate the returned JSON object, status, findings, sources, dates, limits
+  and gaps. Ask the same agent once to correct malformed output without
+  repeating successful reads. Preserve valid partial results and record gaps
+  if correction fails; never fabricate success. Never use a code explorer for
+  MCP research.
 
-- Launch **two** named research agents in parallel for medium/full tiers.
-- The bundled profile under `skills/nexus/agents/<client>/` is the source of truth
-  for each role's model; do not restate model ids in prompts.
-- Keep synthesis, research brief, and final plan in the parent session so they
-  use the model selected for the task.
-- One Task per track; batch all entities inside that Task.
-- Custom agents already know the skill contract — send **scope payload only**
-  (below). Do not paste the full skill body into the Task prompt.
-- If the named role is unavailable, use a generic agent only when the runtime
-  lets the parent select a separate model. If no separate model can be selected
-  or the launch fails, run only that missing track inline/on the parent model.
-  Keep the completed track and record the fallback in the internal handoff.
-- If the runtime reports that it substituted a model, keep usable findings and
-  record the actual model in the internal handoff. Do not rerun that track.
-- For generic fallback, send the compact prompt for that track.
-- Never use `explore` for MCP research.
+## Preflight
 
-## Preflight (required, before every Phase 2a dispatch)
-
-Locate `scripts/sync-agents.py` relative to the active nexus SKILL.md. Run its
-read-only `check --client <client> --scope <global|project>` for the active scope.
-Use `--project-root <path>` when needed. Never install or
-repair profiles during research. On failure run only the affected track inline
-and record the fallback. Report configured and confirmed models separately;
-mention only confirmed substitutions in the final plan.
+Locate `scripts/sync-agents.py` relative to the active nexus SKILL.md. Run
+`check --research-only --client <client> --scope <global|project> --project-root <path>`
+for the active installation and project. Use the per-role result to dispatch
+available profiles. Never install or repair during research.
 
 ## Scope payload (custom agents)
 
@@ -75,8 +70,6 @@ The parent owns the local-fallback question. Children forward access changes or
 approval needs in `gaps`; the parent retains the context and resumes only the wiki
 track after answering, preserving completed work from the other track.
 
-Use the [fallback prompts](fallback-prompts.md) only when dispatching a generic
-agent with a separately selectable model. For Codex the generic agent is
-`default`; for Claude Code it is `general-purpose`; Cursor uses its available
-general-purpose role. Validate the returned JSON and retry formatting once on
-the same agent. Preserve completed tracks on failure and report gaps.
+Use the [fallback prompts](fallback-prompts.md) only for a generic agent
+with a separately selectable model. Retain completed coverage when the parent
+resolves local consent; resume only the wiki track.

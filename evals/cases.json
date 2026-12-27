@@ -1,13 +1,123 @@
 [
-  {"skill":"nexus","yes":"Собери историю решений перед миграцией расчёта","no":"Исправь опечатку в заголовке"},
-  {"skill":"onboarding-harness","yes":"Проверь привязку mcpvault","no":"Что в вики про сервис?"},
-  {"skill":"research-mempalace","yes":"Найди в MemPalace решение по T-17","no":"Проверь файл миграции"},
-  {"skill":"research-wiki","yes":"Верни JSON свидетельств wiki для трека исследования","no":"Ответь по вики со ссылкой"},
-  {"skill":"research-synthesize","yes":"Объедини два набора findings и выдели спорные шаги","no":"Перескажи этот текст"},
-  {"skill":"research-brief","yes":"Из синтеза собери внутренние задания исполнителям","no":"Покажи итоговый план"},
-  {"skill":"research-plan","yes":"По готовому внутреннему brief выпусти план Nexus","no":"Распланируй отпуск"},
-  {"skill":"vault-query","yes":"Что говорит наша wiki о T-17?","no":"Найди документацию в интернете"},
-  {"skill":"vault-write","yes":"Подготовь черновик решения для Obsidian","no":"Отредактируй README"},
-  {"skill":"vault-index","yes":"Исправь навигацию для уже сохранённой страницы","no":"Проверь потерянные ссылки"},
-  {"skill":"vault-lint","yes":"Проверь здоровье вики","no":"Исправь формат кода линтером"}
+  {
+    "skill": "nexus",
+    "ru": {
+      "yes": "Собери историю решений перед миграцией расчёта",
+      "no": "Исправь опечатку в заголовке"
+    },
+    "en": {
+      "yes": "Gather decision history before the calculation migration",
+      "no": "Fix a typo in the heading"
+    }
+  },
+  {
+    "skill": "onboarding-harness",
+    "ru": {
+      "yes": "Проверь привязку mcpvault",
+      "no": "Что в вики про сервис?"
+    },
+    "en": {
+      "yes": "Check which root mcpvault is connected to",
+      "no": "What does the wiki say about the service?"
+    }
+  },
+  {
+    "skill": "research-mempalace",
+    "ru": {
+      "yes": "Найди в MemPalace решение по T-17",
+      "no": "Проверь файл миграции"
+    },
+    "en": {
+      "yes": "Find the T-17 decision in MemPalace",
+      "no": "Inspect the migration file"
+    }
+  },
+  {
+    "skill": "research-wiki",
+    "ru": {
+      "yes": "Верни JSON свидетельств wiki для трека исследования",
+      "no": "Ответь по вики со ссылкой"
+    },
+    "en": {
+      "yes": "Return wiki evidence as JSON for the research track",
+      "no": "Answer from the wiki with a link"
+    }
+  },
+  {
+    "skill": "research-synthesize",
+    "ru": {
+      "yes": "Объедини два набора findings и выдели спорные шаги",
+      "no": "Перескажи этот текст"
+    },
+    "en": {
+      "yes": "Merge two sets of findings and identify disputed steps",
+      "no": "Summarize this text"
+    }
+  },
+  {
+    "skill": "research-brief",
+    "ru": {
+      "yes": "Из синтеза собери внутренние задания исполнителям",
+      "no": "Покажи итоговый план"
+    },
+    "en": {
+      "yes": "Build internal worker tasks from synthesis and exploration",
+      "no": "Show the final plan"
+    }
+  },
+  {
+    "skill": "research-plan",
+    "ru": {
+      "yes": "По готовому внутреннему brief выпусти план Nexus",
+      "no": "Распланируй отпуск"
+    },
+    "en": {
+      "yes": "Produce the final Nexus plan from the completed internal brief",
+      "no": "Plan a vacation"
+    }
+  },
+  {
+    "skill": "vault-query",
+    "ru": {
+      "yes": "Что говорит наша wiki о T-17?",
+      "no": "Найди документацию в интернете"
+    },
+    "en": {
+      "yes": "What does our wiki say about T-17?",
+      "no": "Find documentation on the internet"
+    }
+  },
+  {
+    "skill": "vault-write",
+    "ru": {
+      "yes": "Подготовь черновик решения для Obsidian",
+      "no": "Отредактируй README"
+    },
+    "en": {
+      "yes": "Prepare an Obsidian decision draft",
+      "no": "Edit README"
+    }
+  },
+  {
+    "skill": "vault-index",
+    "ru": {
+      "yes": "Исправь навигацию для уже сохранённой страницы",
+      "no": "Проверь потерянные ссылки"
+    },
+    "en": {
+      "yes": "Show navigation repairs for an already saved page",
+      "no": "Check for broken links"
+    }
+  },
+  {
+    "skill": "vault-lint",
+    "ru": {
+      "yes": "Проверь здоровье вики",
+      "no": "Исправь формат кода линтером"
+    },
+    "en": {
+      "yes": "Check wiki health",
+      "no": "Fix code formatting with the linter"
+    }
+  }
 ]

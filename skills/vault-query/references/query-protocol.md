@@ -9,7 +9,9 @@
   Use the active binding (`wiki/projects/…` or `projects/…`). Local: check
   filenames and bounded content matches under the equivalent directory.
 - Prefer exact ticket IDs (case insensitive) and matches in note paths
-  or titles. Use index and log hits as navigation clues. If coverage is
+  or titles. Check known aliases in frontmatter within the same project.
+  Keep same-name matches in different projects separate unless evidence
+  establishes identity. Use index and log hits as navigation clues. If coverage is
   thin, widen the subtree or try an alternate term once. A profile index
   can supply names or synonyms when search is inconclusive.
 - For additional evidence, search references to the selected title or

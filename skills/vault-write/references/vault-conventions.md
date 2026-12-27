@@ -15,8 +15,13 @@ These rules apply to new drafts. Existing violations are reported by
 - **Concept:** `type: concept`, a `date: YYYY-MM-DD`, and a parent Topic link.
 
 **Enforcement:** 🔴 `vault-write` adds the current date to a new Concept when
-missing and removes `date` from a Topic with a warning. Resolve the Concept parent before saving.
-Use `updated` for meaningful changes and `aliases` for known alternate names.
+missing and removes `date` from a Topic with a warning. Resolve the Concept's
+parent Topic before saving. New library Topics use `library/<Topic>/00_Index.md`.
+Preserve existing standalone Topic files and their links.
+
+Use quoted `updated` dates for meaningful changes and `aliases` as a list of
+known alternate names. Do not change `updated` or log a repeated capture with
+no new information. Keep claim dates separate from maintenance dates.
 
 ## 0.2 Lifecycle
 
@@ -30,8 +35,8 @@ Allowed values: `living | frozen`.
 | Entity | `living` |
 | Task | `living` |
 
-**Enforcement:** 🟡 Show a diff and require explicit user approval before
-changing a frozen page. Manual edits remain allowed after approval.
+**Enforcement:** 🟡 Show the diff and obtain explicit confirmation for a frozen
+page before requesting package `save`. Manual edits remain allowed after approval.
 
 ## 0.3 Wiki Purity
 

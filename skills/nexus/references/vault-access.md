@@ -75,6 +75,8 @@ Local path = `<absolute-local-wiki-root>/<wiki-semantic-path>` (include `.md`
 for files). Never append a second `wiki/` component or write cwd-relative
 `projects/...`. The local root is independent of MCP `repo-bound`/`wiki-bound`.
 Do not use remote server paths such as `/srv/cloud/obsidian` as Mac file paths.
+Resolve local paths within the approved root and reject traversal or symlinks
+that escape it. Do not create missing vault roots.
 
 Local-access consent does not approve draft contents or override filesystem
 permissions. Preserve draft approval, Wiki Purity, read-before-update,
@@ -82,13 +84,29 @@ duplicate checks, index maintenance, and read-back verification on both backends
 
 ## Write recovery
 
+Only explicit `save` authorizes the displayed package and its exact targets.
+`edit` shows a revised draft and `skip` cancels it. Local access consent,
+implementation approval, query and lint never authorize capture. Do not add
+targets or infer permission to create, move, delete or reindex other pages.
+
 After a failed/timeout write, first account for completed, pending, and uncertain
-page/index/log mutations. Read affected targets before any retry; append only
-missing entries. A local clone is not proof of the remote write's outcome.
+page/index/log mutations. Read the same target through the same backend before
+any retry. Compare with the approved result and preserved content. For a log
+entry, check the original timestamp, command, description and page paths as one
+event before appending anything. Never generate a new timestamp for a retry.
+A local clone is not proof of the remote write's outcome.
 Do not replay uncertain remote mutations locally or synchronize backends
 automatically. If completion cannot be established, report partial/unverified
 state and skip affected mutations while independent work continues. Confirm
 the target and intended approved contents before repairing a misplaced page;
-do not blindly delete/rewrite. The page writer verifies pages; vault-index
-verifies index/log updates and returns its result. Reuse verified results until
-another mutation; report success only when all affected targets are verified.
+do not blindly delete/rewrite. A patch must match exactly once. On a patch miss,
+stop and revise the draft from the current target. Never fall back to a full
+overwrite. The page writer verifies pages before indexing; vault-index verifies
+index/log updates and returns its result. Reuse verified results until another
+mutation; report success only when all affected targets are verified.
+
+Recheck each target against its displayed base immediately before writing,
+including absence for a new file. Stop on a changed base and show a revised
+draft for approval. Serialize writes to shared indexes and log through one
+writer. The tools do not provide atomic compare-and-swap, so a concurrent edit
+can still race the check. Read back each target and preserve unrelated content.

@@ -49,6 +49,9 @@ Load when needed:
 1. Run the [structural checker](scripts/lint.py) once on an approved local root.
    For MCP, use it only with already authorized note content supplied on stdin.
    Report incomplete coverage when the backend cannot enumerate all pages.
+   Do not transfer the entire vault through the model to run the checker.
+   Treat its coverage gaps as unverified checks and unresolved links in a
+   partial input as tentative. Use the protocol for semantic checks.
 2. For each check: PASS / WARN / FAIL
 3. On WARN/FAIL: list items with full vault paths
 4. Present report to user. Leave any proposed logging to a separate approved vault-write.
